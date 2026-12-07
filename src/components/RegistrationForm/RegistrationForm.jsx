@@ -87,7 +87,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
 
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
-  const [eventCategoryTab, setEventCategoryTab] = useState('All');
+  const [eventTypeFilter, setEventTypeFilter] = useState('All');
 
   // College & Department (user types directly)
   const [collegeName, setCollegeName] = useState('');
@@ -159,15 +159,11 @@ export default function RegistrationForm({ preselectedEventId = null }) {
     }
   }, [preselectedEventId, events, activeRegisteredEventIds, user?.displayName]);
 
-  const technicalEvents = useMemo(
-    () => events.filter((e) => (e.category || '').toLowerCase() === 'technical'),
-    [events]
-  );
-
-  const nonTechnicalEvents = useMemo(
-    () => events.filter((e) => (e.category || '').toLowerCase() !== 'technical'),
-    [events]
-  );
+  const filteredEvents = useMemo(() => {
+    if (eventTypeFilter === 'Solo') return events.filter((e) => !e.teamBased);
+    if (eventTypeFilter === 'Team') return events.filter((e) => Boolean(e.teamBased));
+    return events;
+  }, [events, eventTypeFilter]);
 
   const eventSummaries = useMemo(() => {
     return selectedEvents.map((ev) => {
@@ -841,21 +837,25 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                       {selectedEvents.length} Selected
                     </span>
                     <div className="flex gap-1 text-xs font-semibold">
-                      {['All', 'Technical', 'Non-Technical'].map((tab) => (
+                      {[
+                        { key: 'All', label: 'All' },
+                        { key: 'Solo', label: 'Solo Events' },
+                        { key: 'Team', label: 'Team Events' },
+                      ].map((tab) => (
                         <button
-                          key={tab}
+                          key={tab.key}
                           type="button"
-                          onClick={() => setEventCategoryTab(tab)}
+                          onClick={() => setEventTypeFilter(tab.key)}
                           className={`relative px-3 py-1.5 transition ${
-                            eventCategoryTab === tab
+                            eventTypeFilter === tab.key
                               ? 'text-[#40F0FF]'
                               : 'text-slate-400 hover:text-white'
                           }`}
                         >
-                          {tab}
-                          {eventCategoryTab === tab && (
+                          {tab.label}
+                          {eventTypeFilter === tab.key && (
                             <motion.span
-                              layoutId="reg-ev-cat-line"
+                              layoutId="reg-ev-type-line"
                               className="absolute inset-x-1 bottom-0 h-0.5 rounded-full bg-[#04D2FD]"
                             />
                           )}
@@ -875,26 +875,13 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                   <div className="rounded-xl border border-rose-400/40 bg-rose-500/10 p-4 text-sm text-rose-200">
                     {eventsError}
                   </div>
+                ) : filteredEvents.length === 0 ? (
+                  <div className="rounded-xl border border-white/10 bg-[#050b1d]/60 p-6 text-center text-sm text-slate-300">
+                    No events available for this filter.
+                  </div>
                 ) : (
-                  <div className="space-y-6">
-                    {[
-                      {
-                        label: 'Technical Events',
-                        list: eventCategoryTab === 'Non-Technical' ? [] : technicalEvents,
-                      },
-                      {
-                        label: 'Non-Technical Events',
-                        list: eventCategoryTab === 'Technical' ? [] : nonTechnicalEvents,
-                      },
-                    ]
-                      .filter((g) => g.list.length > 0)
-                      .map((group) => (
-                        <div key={group.label} className="space-y-3">
-                          <h4 className="font-mono text-xs font-bold uppercase tracking-widest text-[#40F0FF]">
-                            {group.label} ({group.list.length})
-                          </h4>
-                          <div className="grid gap-4 md:grid-cols-2">
-                            {group.list.map((ev) => {
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {filteredEvents.map((ev) => {
                               const isSel = selectedEvents.some((s) => s.id === ev.id);
                               const alreadyReg = activeRegisteredEventIds.has(ev.id);
                               const isOpen = ev.registrationOpen !== false;
@@ -977,12 +964,9 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                       )}
                                     </div>
                                   )}
-                                </motion.button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ))}
+                            </motion.button>
+                          );
+                        })}
                   </div>
                 )}
 
@@ -1006,17 +990,18 @@ export default function RegistrationForm({ preselectedEventId = null }) {
 
                 <div className="space-y-8">
                   {selectedEvents.map((ev, evIdx) => {
-                    const teamData = eventTeams[ev.id] || {
-                      members: createInitialMembersForEvent(ev, user?.displayName || ''),
+                    const existingMembers = eventTeams[ev.id]?.members;
+                    const teamData = {
+                      members:
+                        Array.isArray(existingMembers) && existingMembers.length > 0
+                          ? existingMembers
+                          : createInitialMembersForEvent(ev, user?.displayName || ''),
                     };
                     const evErr = errors.eventTeamErrors?.[ev.id] || {};
 
                     return (
-                      <motion.div
+                      <div
                         key={ev.id}
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: evIdx * 0.05 }}
                         className="border-l-2 border-[#04D2FD]/60 pl-4 sm:pl-6"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
@@ -1116,7 +1101,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                         {evErr.membersCount && (
                           <p className="mt-2 text-xs text-rose-300">{evErr.membersCount}</p>
                         )}
-                      </motion.div>
+                      </div>
                     );
                   })}
                 </div>

@@ -14,8 +14,6 @@ import {
   LogOut,
   Menu,
   X,
-  Eye,
-  EyeOff,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getFriendlyAuthError } from '../../firebase/auth';
@@ -40,8 +38,6 @@ const TABS = [
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
-const ADMIN_SESSION_KEY = 'dexus_admin_session';
-
 export default function Admin() {
   const {
     user,
@@ -52,20 +48,14 @@ export default function Admin() {
     logout,
   } = useAuth();
 
-  const [localAdminAuth, setLocalAdminAuth] = useState(
-    () => typeof window !== 'undefined' && sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true'
-  );
   const [activeTab, setActiveTab] = useState('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
 
-  const hasAdminAccess = isFirebaseAdmin || localAdminAuth;
-  const adminUid = user?.uid || 'admin-portal';
+  const hasAdminAccess = isFirebaseAdmin;
+  const adminUid = user?.uid || '';
 
   const [dataLoading, setDataLoading] = useState(false);
   const [dataError, setDataError] = useState('');
@@ -154,21 +144,7 @@ export default function Admin() {
     }
   };
 
-  const handleCredentialsLogin = (e) => {
-    e.preventDefault();
-    setLoginError('');
-    if (username.trim() === 'admin' && password === 'admin@789') {
-      sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
-      setLocalAdminAuth(true);
-      setPassword('');
-    } else {
-      setLoginError('Invalid username or password.');
-    }
-  };
-
   const handleAdminLogout = async () => {
-    sessionStorage.removeItem(ADMIN_SESSION_KEY);
-    setLocalAdminAuth(false);
     if (user) {
       await logout();
     }
@@ -205,75 +181,38 @@ export default function Admin() {
             DEXUS 2K26 Organizing Committee Control Center
           </p>
 
-          <form onSubmit={handleCredentialsLogin} className="mt-6 space-y-4">
-            <div>
-              <label className="dexus-label" htmlFor="admin-username">
-                Username
-              </label>
-              <input
-                id="admin-username"
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="admin"
-                required
-                autoComplete="username"
-                className="dexus-input text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="dexus-label" htmlFor="admin-password">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  id="admin-password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  autoComplete="current-password"
-                  className="dexus-input pr-11 text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  aria-label="Toggle password visibility"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
+          <div className="mt-6 space-y-4">
+            {user && !isFirebaseAdmin && (
+              <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-xs text-amber-200">
+                <p className="font-semibold">Not Authorized</p>
+                <p className="mt-1 text-amber-200/80">
+                  Signed in as <span className="font-mono">{user.email}</span>, which does not have admin privileges.
+                </p>
               </div>
-            </div>
+            )}
 
             <motion.button
-              type="submit"
+              type="button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
+              onClick={handleGoogleLogin}
               disabled={loginBusy}
-              className="w-full rounded-xl bg-gradient-to-r from-[#04D2FD] via-[#7C3AED] to-[#D946EF] py-3 text-sm font-bold text-white shadow-glow-cyan transition hover:brightness-110 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] via-[#7C3AED] to-[#D946EF] py-3 text-sm font-bold text-white shadow-glow-cyan transition hover:brightness-110 disabled:opacity-60"
             >
-              Sign In to Admin Panel
+              {loginBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
+              {user && !isFirebaseAdmin ? 'Switch Google Admin Account' : 'Sign in with Google'}
             </motion.button>
-          </form>
 
-          <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-500">
-            <span className="h-px flex-1 bg-white/10" />
-            or Google Admin
-            <span className="h-px flex-1 bg-white/10" />
+            {user && !isFirebaseAdmin && (
+              <button
+                type="button"
+                onClick={handleAdminLogout}
+                className="w-full rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs font-semibold text-slate-300 transition hover:bg-white/10"
+              >
+                Sign Out
+              </button>
+            )}
           </div>
-
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={loginBusy}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs font-bold text-slate-200 transition hover:bg-white/10 disabled:opacity-60"
-          >
-            {loginBusy && <Loader2 className="h-4 w-4 animate-spin" />}
-            Sign in with Google
-          </button>
 
           {loginError && (
             <motion.div

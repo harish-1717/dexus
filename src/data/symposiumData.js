@@ -12,7 +12,7 @@ export const SYMPOSIUM_INFO = {
   dateDisplay: '23 December 2026',
   posterDateDisplay: 'Wednesday 23rd, December 2K26',
   eventDateISO: '2026-12-23T09:00:00+05:30',
-  onSpotCutoff: '9:00 AM',
+  onSpotCutoff: '9:30 AM',
   registrationFee: 200,
   currencySymbol: '₹',
   lunchProvided: true,
@@ -39,7 +39,7 @@ export const COLLEGE_INFO = {
     'Recognized as College of Excellence and Mentor Institution by UGC',
     'STAR College Status by DBT',
     'Ranked 72nd at National Level in NIRF 2025',
-    'DST-FIST (2023) Supported & ISO 9001 : 2015 Certified Institution',
+    'DST-FIST (2024) Supported & ISO 9001 : 2015 Certified Institution',
   ],
   logoUrl: '/assets/college-logo.webp',
   logoFallbackUrl: '/assets/college-logo.png',
@@ -55,16 +55,16 @@ export const DEPARTMENT_INFO = {
     'Data Science',
     'Computer Applications',
   ],
-  ugPgNote: 'Combination of UG & PG allowed (e.g., UG CS & PG CS, UG DS & PG DS, BCA & MCA).',
+  ugPgNote: 'Combination of UG & PG will be allowed like UG CS & PG CS, UG DS and PG DS, IT, BCA & MCA.',
   dexusLogoUrl: '/assets/dexus-logo.webp',
   dexusLogoFallbackUrl: '/assets/dexus-logo.png',
 };
 
 export const BROCHURE_IMAGES = {
-  frontpage: '/assets/brochure-front-v2.webp',
-  frontpageFallback: '/assets/brochure-front-v2.png',
-  backpage: '/assets/brochure-back-v2.webp',
-  backpageFallback: '/assets/brochure-back-v2.png',
+  frontpage: '/assets/brochure-front-v3.webp',
+  frontpageFallback: '/assets/brochure-front-v3.jpg',
+  backpage: '/assets/brochure-back-v3.webp',
+  backpageFallback: '/assets/brochure-back-v3.jpg',
 };
 
 export const ORGANIZING_COMMITTEE = [
@@ -99,7 +99,7 @@ export const ORGANIZING_COMMITTEE = [
       { name: 'Ms. P. SATHIYA, M.C.A., NET.', title: 'Organizing Member' },
       { name: 'Mrs. S. MUTHU SELVI, M.C.A.', title: 'Organizing Member' },
       { name: 'Mrs. R. KIRUTHIKA, M.Sc.', title: 'Organizing Member' },
-      { name: 'Dr. G. SANGEETHA, Ph.D.', title: 'Organizing Member' },
+      { name: 'Dr. G. SANGEETHA, M.Sc., M.Phil., Ph.D.', title: 'Organizing Member' },
     ],
   },
 ];
@@ -117,14 +117,14 @@ export const STUDENT_REP_SLOTS = [
 
 export const GENERAL_RULES = [
   'Only one team per Department.',
+  'One student can participate only one event to avoid time clash.',
+  'Combination of UG & PG will be allowed like UG CS & PG CS, UG DS and PG DS, IT, BCA & MCA.',
   'Participants must bring their ID card and bonafide certificate from their respective HOD.',
   'Registration fee Rs: 200/- (including GST 18%) per participant.',
-  "On-spot registration won't be accepted after 9 AM.",
+  'On-spot Registration Closed on 9:30 AM.',
   'Participants should be on time for their event.',
   'Any form of misconduct will lead to disqualification.',
   'Judges decision will be final.',
-  'Combination of UG & PG will be allowed like UG CS & PG CS, UG DS and PG DS, BCA & MCA.',
-  'One student can participate only one event to avoid time clash.',
   'E-Certificate will be provided for winners, runners and all the participants.',
 ];
 
@@ -262,9 +262,9 @@ export const EVENTS = [
     id: 'ai-director',
     name: 'AI DIRECTOR',
     category: 'AI Video Creation',
-    participationType: 'Individual Participation',
+    participationType: 'Individual Participation Only',
     modeBadge: 'Individual',
-    teamSizeNote: 'Individual participation · Pre-submission deadline: 20.12.2026',
+    teamSizeNote: 'Individual participation only · Pre-submission deadline: 20.12.2026',
     accentColor: '#FF2A4B',
     secondaryColor: '#04D2FD',
     image: '/assets/ai-director-logo.webp',
@@ -272,8 +272,8 @@ export const EVENTS = [
     shortDescription:
       'Direct and generate an original AI-powered short video under 90 seconds on official symposium topics — submit on or before 20.12.2026.',
     rules: [
-      'Individual participation.',
-      'Participants must follow the official topics listed below.',
+      'Individual Participation Only.',
+      'Participants must follow any one of the official topics listed below.',
       'Generate the video using AI Tools.',
       'Pre-existing and downloaded movie clips are prohibited.',
       'Final video duration must not exceed 90 seconds.',

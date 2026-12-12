@@ -16,7 +16,7 @@ export default function EventCard({
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
   const [isHovered, setIsHovered] = useState(false);
 
-  const isTeam = event.modeBadge.startsWith('Team');
+  const isTeam = Boolean(event.teamBased || event.modeBadge?.startsWith('Team'));
 
   const handleMouseMove = (e) => {
     if (prefersReduced || !cardRef.current) return;

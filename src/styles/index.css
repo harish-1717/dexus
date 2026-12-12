@@ -28,12 +28,38 @@
   }
 
   h1, h2, h3, .font-display {
-    letter-spacing: 0.02em;
+    letter-spacing: -0.01em;
   }
 }
 
 .dexus-container {
   @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 xl:px-14;
+}
+
+/* Shimmer sweep on primary buttons */
+.dexus-shimmer-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.dexus-shimmer-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: dexusBtnSweep 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes dexusBtnSweep {
+  0%, 60% {
+    transform: translateX(-160%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(320%) skewX(-18deg);
+  }
 }
 
 /* Custom Scrollbar matching official palette */

@@ -50,7 +50,9 @@ export default function Register() {
         </p>
       </motion.div>
 
-      <RegistrationForm preselectedEventId={preselectedEventId} />
+      <div className="dexus-glass dexus-animated-border rounded-3xl p-4 sm:p-6 lg:p-8">
+        <RegistrationForm preselectedEventId={preselectedEventId} />
+      </div>
 
       <div className="dexus-glass mt-8 rounded-2xl p-6 text-xs text-slate-300 lg:text-sm">
         <p className="font-semibold text-white">Quick Checklist Before Attending:</p>

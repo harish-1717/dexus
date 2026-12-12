@@ -20,8 +20,8 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Orbitron"', '"Space Grotesk"', 'system-ui', 'sans-serif'],
-        heading: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        display: ['"Outfit"', '"Space Grotesk"', 'system-ui', 'sans-serif'],
+        heading: ['"Space Grotesk"', '"Outfit"', 'system-ui', 'sans-serif'],
         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
@@ -38,6 +38,18 @@ export default {
       animation: {
         'spin-slow': 'spin 24s linear infinite',
         'pulse-glow': 'pulse 3.5s ease-in-out infinite',
+        'aurora-slow': 'auroraFloat 18s ease-in-out infinite',
+        'aurora-reverse': 'auroraFloatReverse 22s ease-in-out infinite',
+      },
+      keyframes: {
+        auroraFloat: {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0) scale(1)' },
+          '50%': { transform: 'translate3d(40px, -30px, 0) scale(1.12)' },
+        },
+        auroraFloatReverse: {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0) scale(1.05)' },
+          '50%': { transform: 'translate3d(-35px, 28px, 0) scale(0.95)' },
+        },
       },
     },
   },

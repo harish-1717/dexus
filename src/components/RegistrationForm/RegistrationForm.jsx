@@ -2,14 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  User,
   Building2,
-  GraduationCap,
   Sparkles,
   Users,
-  Calculator,
   CreditCard,
-  ClipboardCheck,
   CheckCircle2,
   AlertCircle,
   ArrowRight,
@@ -20,7 +16,6 @@ import {
   Copy,
   Check,
   ShieldAlert,
-  Ticket,
   Lock,
   Calendar,
   MapPin,
@@ -50,14 +45,10 @@ const DEPARTMENT_SUGGESTIONS = [
 ];
 
 const STEPS = [
-  { id: 0, short: 'Login', title: 'Google Sign-In', icon: User },
-  { id: 1, short: 'College', title: 'College Details', icon: Building2 },
-  { id: 2, short: 'Dept', title: 'Department', icon: GraduationCap },
-  { id: 3, short: 'Events', title: 'Select Events', icon: Sparkles },
-  { id: 4, short: 'Members', title: 'Participant Details', icon: Users },
-  { id: 5, short: 'Summary', title: 'Fee Summary', icon: Calculator },
-  { id: 6, short: 'Payment', title: 'UPI & QR Payment', icon: CreditCard },
-  { id: 7, short: 'Review', title: 'Review & Submit', icon: ClipboardCheck },
+  { id: 0, short: 'Account & College', title: 'Sign-In & Institution', icon: Building2 },
+  { id: 1, short: 'Events', title: 'Select Events', icon: Sparkles },
+  { id: 2, short: 'Members', title: 'Participant Details', icon: Users },
+  { id: 3, short: 'Pay & Submit', title: 'Payment & Confirm', icon: CreditCard },
 ];
 
 function createInitialMembersForEvent(ev, defaultName = '') {
@@ -299,19 +290,21 @@ export default function RegistrationForm({ preselectedEventId = null }) {
 
   const validateStep = (currentStep) => {
     const nextErrors = {};
-    if (currentStep === 0 && !user) {
-      nextErrors.auth = 'Please sign in with Google to continue.';
+    if (currentStep === 0) {
+      if (!user) {
+        nextErrors.auth = 'Please sign in with Google to continue.';
+      }
+      if (collegeName.trim().length < 3) {
+        nextErrors.college = 'Please enter your college name (at least 3 characters).';
+      }
+      if (departmentName.trim().length < 2) {
+        nextErrors.department = 'Please enter your department name.';
+      }
     }
-    if (currentStep === 1 && collegeName.trim().length < 3) {
-      nextErrors.college = 'Please enter your college name (at least 3 characters).';
-    }
-    if (currentStep === 2 && departmentName.trim().length < 2) {
-      nextErrors.department = 'Please enter your department name.';
-    }
-    if (currentStep === 3 && selectedEvents.length === 0) {
+    if (currentStep === 1 && selectedEvents.length === 0) {
       nextErrors.events = 'Select at least one event to continue.';
     }
-    if (currentStep === 4) {
+    if (currentStep === 2) {
       const eventTeamErrors = {};
       selectedEvents.forEach((ev) => {
         const teamData = eventTeams[ev.id] || { members: [] };
@@ -327,13 +320,13 @@ export default function RegistrationForm({ preselectedEventId = null }) {
         nextErrors.eventTeamErrors = eventTeamErrors;
       }
     }
-    if (currentStep === 6) {
+    if (currentStep === 3) {
       const payErrs = validatePaymentStep({ transactionId });
       Object.assign(nextErrors, payErrs);
-    }
-    if (currentStep === 7 && !acceptedRules) {
-      nextErrors.acceptedRules =
-        'Please confirm that all details are accurate and accept the symposium rules.';
+      if (!acceptedRules) {
+        nextErrors.acceptedRules =
+          'Please confirm that all details are accurate and accept the symposium rules.';
+      }
     }
 
     setErrors(nextErrors);
@@ -358,7 +351,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validateStep(7)) return;
+    if (!validateStep(3)) return;
 
     setSubmitState({
       loading: true,
@@ -403,7 +396,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
     setTransactionId('');
     setAcceptedRules(false);
     setErrors({});
-    goToStep(3);
+    goToStep(1);
   };
 
   // Animated success screen
@@ -577,49 +570,49 @@ export default function RegistrationForm({ preselectedEventId = null }) {
             exit="exit"
             className="min-h-[320px]"
           >
-            {/* STEP 1: GOOGLE LOGIN */}
+            {/* STEP 1: GOOGLE SIGN-IN + INSTITUTION DETAILS */}
             {step === 0 && (
-              <div className="mx-auto max-w-xl space-y-6 py-4">
-                <div className="text-center">
-                  <h3 className="font-display text-2xl font-bold text-white">
-                    Participant Google Sign-In
+              <div className="space-y-6 py-1">
+                <div>
+                  <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
+                    Sign-In &amp; Institution Details
                   </h3>
-                  <p className="mt-2 text-sm text-slate-300">
-                    Sign in with Google to select events, enter participant details, and generate your pass.
+                  <p className="mt-1 text-xs text-slate-300 sm:text-sm">
+                    Connect your Google account and enter your college &amp; department in one step.
                   </p>
                 </div>
 
                 {globalAuthLoading ? (
-                  <div className="flex flex-col items-center justify-center gap-3 py-10">
+                  <div className="flex flex-col items-center justify-center gap-3 py-8">
                     <Loader2 className="h-8 w-8 animate-spin text-[#04D2FD]" />
                     <p className="text-xs text-slate-400">Checking authentication session...</p>
                   </div>
                 ) : user ? (
-                  <div className="space-y-4">
-                    <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-5 sm:flex-row">
-                      <div className="flex items-center gap-4">
+                  <div className="space-y-3">
+                    <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4 sm:flex-row sm:items-center">
+                      <div className="flex items-center gap-3.5">
                         {user.photoURL ? (
                           <img
                             src={user.photoURL}
                             alt={user.displayName || 'Profile'}
                             referrerPolicy="no-referrer"
-                            className="h-14 w-14 rounded-full border-2 border-[#04D2FD] object-cover"
+                            className="h-12 w-12 shrink-0 rounded-full border-2 border-[#04D2FD] object-cover"
                           />
                         ) : (
-                          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#04D2FD]/20 font-display text-lg font-bold text-[#40F0FF]">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#04D2FD]/20 font-display text-base font-bold text-[#40F0FF]">
                             {(user.displayName || user.email || 'U')[0].toUpperCase()}
                           </div>
                         )}
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-display text-base font-bold text-white">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="truncate font-display text-sm font-bold text-white sm:text-base">
                               {user.displayName || 'Google User'}
                             </span>
                             <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-300">
                               Verified
                             </span>
                           </div>
-                          <p className="text-xs text-slate-300">{user.email}</p>
+                          <p className="truncate text-xs text-slate-300">{user.email}</p>
                         </div>
                       </div>
 
@@ -633,7 +626,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                     </div>
 
                     {userRegistrations.length > 0 && (
-                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-400/25 bg-cyan-400/10 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-400/25 bg-cyan-400/10 p-3.5">
                         <div>
                           <p className="font-display text-sm font-bold text-white">
                             You have {userRegistrations.length} existing registration{userRegistrations.length > 1 ? 's' : ''}
@@ -655,14 +648,14 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                     )}
                   </div>
                 ) : (
-                  <div className="py-6 text-center">
+                  <div className="rounded-2xl border border-cyan-400/25 bg-[#050b1d]/70 p-5 text-center sm:p-6">
                     <motion.button
                       type="button"
                       whileHover={{ scale: 1.03 }}
                       whileTap={{ scale: 0.97 }}
                       onClick={handleGoogleSignIn}
                       disabled={authBusy || !isFirebaseConfigured}
-                      className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-white px-8 py-3.5 text-sm font-bold text-slate-900 shadow-lg transition hover:bg-slate-100 disabled:opacity-60 sm:w-auto"
+                      className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-white px-7 py-3 text-sm font-bold text-slate-900 shadow-lg transition hover:bg-slate-100 disabled:opacity-60 sm:w-auto"
                     >
                       {authBusy ? (
                         <Loader2 className="h-5 w-5 animate-spin text-slate-700" />
@@ -689,9 +682,9 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                       {authBusy ? 'Signing in...' : 'Continue with Google'}
                     </motion.button>
 
-                    <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-slate-400">
+                    <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-400">
                       <Lock className="h-3.5 w-3.5 text-[#04D2FD]" />
-                      Your session stays active across page refreshes.
+                      Sign in with Google to link your registration pass.
                     </p>
                   </div>
                 )}
@@ -702,23 +695,10 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                     <span>{authError || errors.auth}</span>
                   </div>
                 )}
-              </div>
-            )}
 
-            {/* STEP 2: COLLEGE DETAILS */}
-            {step === 1 && (
-              <div className="mx-auto max-w-2xl space-y-6 py-2">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
-                    Enter Your College Details
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-300 sm:text-sm">
-                    Type your institution name and city/location.
-                  </p>
-                </div>
-
-                <div className="space-y-5">
-                  <div>
+                {/* College & Department Inputs Together */}
+                <div className="grid gap-4 border-t border-white/10 pt-5 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
                     <label className="dexus-label" htmlFor="college-name-input">
                       College / Institution Name *
                     </label>
@@ -751,45 +731,31 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                       className="dexus-input"
                     />
                   </div>
-                </div>
-              </div>
-            )}
 
-            {/* STEP 3: DEPARTMENT */}
-            {step === 2 && (
-              <div className="mx-auto max-w-2xl space-y-6 py-2">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
-                    Enter Your Department
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-300 sm:text-sm">
-                    Type your department for <span className="font-semibold text-[#40F0FF]">{collegeName}</span> or tap a quick suggestion.
-                  </p>
-                </div>
-
-                <div>
-                  <label className="dexus-label" htmlFor="department-name-input">
-                    Department Name *
-                  </label>
-                  <input
-                    id="department-name-input"
-                    type="text"
-                    value={departmentName}
-                    onChange={(e) => {
-                      setDepartmentName(e.target.value);
-                      setErrors((prev) => ({ ...prev, department: undefined }));
-                    }}
-                    placeholder="e.g., Data Science / Computer Science / BCA"
-                    className="dexus-input"
-                  />
-                  {errors.department && (
-                    <p className="mt-1.5 text-xs font-medium text-rose-300">{errors.department}</p>
-                  )}
+                  <div>
+                    <label className="dexus-label" htmlFor="department-name-input">
+                      Department Name *
+                    </label>
+                    <input
+                      id="department-name-input"
+                      type="text"
+                      value={departmentName}
+                      onChange={(e) => {
+                        setDepartmentName(e.target.value);
+                        setErrors((prev) => ({ ...prev, department: undefined }));
+                      }}
+                      placeholder="e.g., Data Science / CS / BCA"
+                      className="dexus-input"
+                    />
+                    {errors.department && (
+                      <p className="mt-1.5 text-xs font-medium text-rose-300">{errors.department}</p>
+                    )}
+                  </div>
                 </div>
 
                 <div>
-                  <span className="mb-2.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    Quick Suggestions
+                  <span className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Quick Department Suggestions
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {DEPARTMENT_SUGGESTIONS.map((dept) => {
@@ -804,7 +770,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                             setDepartmentName(dept);
                             setErrors((prev) => ({ ...prev, department: undefined }));
                           }}
-                          className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                          className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                             active
                               ? 'border-[#04D2FD] bg-[#04D2FD]/20 text-white'
                               : 'border-white/15 bg-white/5 text-slate-300 hover:border-cyan-400/40 hover:text-white'
@@ -819,8 +785,8 @@ export default function RegistrationForm({ preselectedEventId = null }) {
               </div>
             )}
 
-            {/* STEP 4: MULTI-EVENT SELECTION */}
-            {step === 3 && (
+            {/* STEP 2: MULTI-EVENT SELECTION */}
+            {step === 1 && (
               <div className="space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                   <div>
@@ -832,9 +798,9 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full border border-cyan-400/35 bg-cyan-400/10 px-3.5 py-1 font-mono text-xs font-bold text-[#40F0FF]">
-                      {selectedEvents.length} Selected
+                      {selectedEvents.length} Selected{selectedEvents.length > 0 ? ` · ₹${grandTotalAmount}` : ''}
                     </span>
                     <div className="flex gap-1 text-xs font-semibold">
                       {[
@@ -976,8 +942,8 @@ export default function RegistrationForm({ preselectedEventId = null }) {
               </div>
             )}
 
-            {/* STEP 5: PARTICIPANT DETAILS FOR EACH EVENT (NO TEAM NAME BOX) */}
-            {step === 4 && (
+            {/* STEP 3: PARTICIPANT DETAILS FOR EACH EVENT */}
+            {step === 2 && (
               <div className="space-y-6">
                 <div>
                   <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
@@ -1108,68 +1074,66 @@ export default function RegistrationForm({ preselectedEventId = null }) {
               </div>
             )}
 
-            {/* STEP 6: FINAL PAYMENT CALCULATION */}
-            {step === 5 && (
-              <div className="mx-auto max-w-3xl space-y-6 py-2">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
-                    Fee Calculation Summary
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-300 sm:text-sm">
-                    Itemized breakdown across your {eventSummaries.length} selected event(s).
-                  </p>
-                </div>
-
-                <div className="divide-y divide-white/10 border-y border-white/10">
-                  {eventSummaries.map((item) => (
-                    <motion.div
-                      key={item.event.id}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm"
-                    >
-                      <div>
-                        <div className="font-display font-bold text-white">{item.event.name}</div>
-                        <div className="text-xs text-slate-400">
-                          {item.members.length} participant(s) ·{' '}
-                          {item.event.pricingModel === 'per_team'
-                            ? `₹${item.event.registrationFee} per team`
-                            : `₹${item.event.registrationFee} × ${item.members.length}`}
-                        </div>
-                      </div>
-                      <div className="font-display text-lg font-black text-[#40F0FF]">
-                        ₹{item.subtotal}
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-
-                <div className="flex items-center justify-between rounded-2xl border border-emerald-400/35 bg-emerald-500/10 p-6">
-                  <div>
-                    <div className="font-mono text-xs uppercase tracking-wider text-emerald-200">
-                      Final Total Amount Payable
-                    </div>
-                    <div className="text-xs text-slate-300">
-                      Combined fee for {eventSummaries.length} event(s)
-                    </div>
-                  </div>
-                  <div className="font-display text-4xl font-black text-emerald-300">
-                    ₹{grandTotalAmount}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* STEP 7: UPI & QR CODE PAYMENT */}
-            {step === 6 && (
+            {/* STEP 4: PAYMENT & CONFIRMATION */}
+            {step === 3 && (
               <div className="space-y-6">
                 <div>
                   <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
-                    Scan &amp; Pay via UPI
+                    Payment &amp; Final Confirmation
                   </h3>
                   <p className="mt-1 text-xs text-slate-300 sm:text-sm">
-                    Scan the UPI QR code or pay via the UPI ID below, then enter your Transaction Reference ID.
+                    Review your fee summary, scan &amp; pay via UPI, and enter your Transaction ID to submit.
                   </p>
+                </div>
+
+                {/* Compact Institution + Fee Summary */}
+                <div className="grid gap-4 rounded-2xl border border-white/10 bg-[#050b1d]/65 p-4 sm:grid-cols-2 sm:p-5">
+                  <div className="text-xs sm:text-sm">
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#40F0FF]">
+                        Account &amp; Institution
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => goToStep(0)}
+                        className="text-xs font-semibold text-[#D946EF] hover:underline"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                    <p className="text-slate-300">
+                      <strong className="text-white">{user?.displayName}</strong> ({user?.email})
+                    </p>
+                    <p className="mt-1 text-slate-300">
+                      <strong className="text-white">{collegeName}</strong>
+                      {collegeLocation ? ` (${collegeLocation})` : ''} · <strong className="text-[#9AD8F5]">{departmentName}</strong>
+                    </p>
+                  </div>
+
+                  <div className="border-t border-white/10 pt-3 text-xs sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 sm:text-sm">
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#40F0FF]">
+                        Selected Events ({eventSummaries.length})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => goToStep(2)}
+                        className="text-xs font-semibold text-[#D946EF] hover:underline"
+                      >
+                        Edit Members
+                      </button>
+                    </div>
+                    <div className="space-y-1.5">
+                      {eventSummaries.map((item) => (
+                        <div key={item.event.id} className="flex items-center justify-between gap-2 text-xs">
+                          <span className="truncate text-slate-200">
+                            {item.event.name} <span className="text-slate-400">({item.members.length}p)</span>
+                          </span>
+                          <span className="shrink-0 font-mono font-bold text-[#40F0FF]">₹{item.subtotal}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-12">
@@ -1223,13 +1187,18 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                     </div>
                   </div>
 
-                  {/* Right: Payable Amount + Instructions + Transaction ID Input */}
-                  <div className="flex min-w-0 flex-col justify-between space-y-5 md:col-span-6 lg:col-span-7">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                        Final Payable Amount
-                      </span>
-                      <span className="font-display text-2xl font-black text-[#40F0FF] sm:text-3xl">
+                  {/* Right: Payable Amount + Transaction ID + Rules Checkbox */}
+                  <div className="flex min-w-0 flex-col justify-between space-y-4 md:col-span-6 lg:col-span-7">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/35 bg-emerald-500/10 p-4">
+                      <div>
+                        <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+                          Final Total Payable
+                        </span>
+                        <span className="text-xs text-slate-300">
+                          {eventSummaries.length} event(s) combined
+                        </span>
+                      </div>
+                      <span className="font-display text-3xl font-black text-emerald-300 sm:text-4xl">
                         ₹{grandTotalAmount}
                       </span>
                     </div>
@@ -1238,7 +1207,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                       {paymentSettings.instructions}
                     </p>
 
-                    <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3.5 text-xs text-amber-100">
+                    <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-100">
                       <div className="flex items-start gap-2">
                         <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
                         <span>
@@ -1266,109 +1235,33 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                         <p className="mt-1.5 text-xs text-rose-300">{errors.transactionId}</p>
                       )}
                     </div>
-                  </div>
-                </div>
-              </div>
-            )}
 
-            {/* STEP 8: REVIEW & SUBMIT */}
-            {step === 7 && (
-              <div className="space-y-6">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
-                    Review &amp; Confirm Registration
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-300 sm:text-sm">
-                    Verify your details before final submission.
-                  </p>
-                </div>
-
-                <div className="grid gap-6 border-y border-white/10 py-5 sm:grid-cols-2">
-                  <div className="text-xs sm:text-sm">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#40F0FF]">
-                        Account &amp; Institution
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#050b1d]/60 p-3 text-xs text-slate-300">
+                      <input
+                        type="checkbox"
+                        checked={acceptedRules}
+                        onChange={(e) => {
+                          setAcceptedRules(e.target.checked);
+                          setErrors((prev) => ({ ...prev, acceptedRules: undefined }));
+                        }}
+                        className="mt-0.5 h-4 w-4 rounded border-cyan-400/40 bg-[#050b1d] text-[#04D2FD]"
+                      />
+                      <span>
+                        I confirm that all participant details and the UPI Transaction ID are accurate, and I agree to follow the official DEXUS 2K26 symposium rules.
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => goToStep(1)}
-                        className="text-xs font-semibold text-[#D946EF] hover:underline"
-                      >
-                        Edit
-                      </button>
-                    </div>
-                    <p className="text-slate-300">Account: <strong className="text-white">{user?.displayName}</strong> ({user?.email})</p>
-                    <p className="mt-1 text-slate-300">College: <strong className="text-white">{collegeName}</strong>{collegeLocation ? ` (${collegeLocation})` : ''}</p>
-                    <p className="mt-1 text-slate-300">Department: <strong className="text-white">{departmentName}</strong></p>
-                  </div>
+                    </label>
+                    {errors.acceptedRules && (
+                      <p className="text-xs font-medium text-rose-300">{errors.acceptedRules}</p>
+                    )}
 
-                  <div className="text-xs sm:text-sm">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#40F0FF]">
-                        Combined Payment
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => goToStep(6)}
-                        className="text-xs font-semibold text-[#D946EF] hover:underline"
-                      >
-                        Edit
-                      </button>
-                    </div>
-                    <p className="text-slate-300">Events Selected: <strong className="text-white">{eventSummaries.length}</strong></p>
-                    <p className="mt-1 text-slate-300">Final Total Payable: <strong className="text-emerald-300">₹{grandTotalAmount}</strong></p>
-                    <p className="mt-1 text-slate-300">Transaction ID: <span className="font-mono text-white">{transactionId}</span></p>
+                    {submitState.error && (
+                      <div className="flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3.5 text-xs text-rose-200">
+                        <AlertCircle className="h-4 w-4 shrink-0" />
+                        <span>{submitState.error}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
-
-                <div className="space-y-3">
-                  {eventSummaries.map((item) => (
-                    <div
-                      key={item.event.id}
-                      className="rounded-2xl border border-white/10 bg-[#050b1d]/70 p-4"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
-                        <span className="font-display font-bold text-white">{item.event.name}</span>
-                        <span className="font-mono text-sm font-bold text-emerald-300">
-                          ₹{item.subtotal}
-                        </span>
-                      </div>
-                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                        {item.members.map((m, i) => (
-                          <div key={i} className="text-xs text-slate-200">
-                            <span className="font-semibold text-white">{i + 1}. {m.name}</span>
-                            <span className="ml-2 font-mono text-slate-400">{m.phone}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <label className="flex cursor-pointer items-start gap-3 text-xs text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={acceptedRules}
-                    onChange={(e) => {
-                      setAcceptedRules(e.target.checked);
-                      setErrors((prev) => ({ ...prev, acceptedRules: undefined }));
-                    }}
-                    className="mt-0.5 h-4 w-4 rounded border-cyan-400/40 bg-[#050b1d] text-[#04D2FD]"
-                  />
-                  <span>
-                    I confirm that all participant details and the UPI Transaction ID are accurate, and I agree to follow the official DEXUS 2K26 symposium rules.
-                  </span>
-                </label>
-                {errors.acceptedRules && (
-                  <p className="text-xs font-medium text-rose-300">{errors.acceptedRules}</p>
-                )}
-
-                {submitState.error && (
-                  <div className="flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3.5 text-xs text-rose-200">
-                    <AlertCircle className="h-4 w-4 shrink-0" />
-                    <span>{submitState.error}</span>
-                  </div>
-                )}
               </div>
             )}
           </motion.div>
@@ -1395,7 +1288,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
               whileTap={{ scale: 0.97 }}
               onClick={handleNext}
               disabled={step === 0 && !user}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#04D2FD] via-[#7C3AED] to-[#D946EF] px-7 py-2.5 text-sm font-bold text-white shadow-glow-cyan transition hover:brightness-110 disabled:opacity-50"
+              className="dexus-shimmer-btn inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#04D2FD] via-[#7C3AED] to-[#D946EF] px-7 py-2.5 text-sm font-bold text-white shadow-glow-cyan transition hover:brightness-110 disabled:opacity-50"
             >
               Continue
               <ArrowRight className="h-4 w-4" />
@@ -1406,7 +1299,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               disabled={submitState.loading}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-400 via-[#04D2FD] to-[#7C3AED] px-8 py-3 text-sm font-black text-[#030714] shadow-glow-cyan transition hover:brightness-110 disabled:opacity-60"
+              className="dexus-shimmer-btn inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-400 via-[#04D2FD] to-[#7C3AED] px-8 py-3 text-sm font-black text-[#030714] shadow-glow-cyan transition hover:brightness-110 disabled:opacity-60"
             >
               {submitState.loading ? (
                 <>

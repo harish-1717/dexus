@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Calendar, Mail, MapPin, Phone, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Calendar, Mail, MapPin, Phone, Sparkles } from 'lucide-react';
 import { COLLEGE_INFO, DEPARTMENT_INFO, SYMPOSIUM_INFO } from '../../data/symposiumData';
 
 export default function Footer({ onOpenBrochure }) {
@@ -121,13 +121,9 @@ export default function Footer({ onOpenBrochure }) {
               <Link to="/dashboard" className="transition hover:text-[#40F0FF]">
                 My Dashboard
               </Link>
-              <Link
-                to="/admin"
-                className="inline-flex items-center gap-1.5 transition hover:text-[#D946EF]"
-              >
-                <ShieldCheck className="h-3.5 w-3.5 text-[#04D2FD]" />
-                Admin Portal
-              </Link>
+              <a href="/#organizers" className="transition hover:text-[#40F0FF]">
+                Committee
+              </a>
             </div>
           </div>
         </div>

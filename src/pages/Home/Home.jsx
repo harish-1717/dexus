@@ -16,6 +16,7 @@ import {
   Users,
   GraduationCap,
   Layers,
+  User,
 } from 'lucide-react';
 import {
   BROCHURE_IMAGES,
@@ -101,10 +102,9 @@ export default function Home({ onOpenBrochure }) {
 
   const filteredEvents = events.filter((ev) => {
     if (eventFilter === 'All') return true;
-    if (eventFilter === 'Technical') return (ev.category || '').toLowerCase() === 'technical';
-    if (eventFilter === 'Non-Technical') return (ev.category || '').toLowerCase() !== 'technical';
-    if (eventFilter === 'Individual') return !ev.teamBased;
-    return ev.teamBased;
+    if (eventFilter === 'Solo') return !ev.teamBased;
+    if (eventFilter === 'Team') return Boolean(ev.teamBased);
+    return true;
   });
 
   const scrollToSection = (id) => {
@@ -133,13 +133,30 @@ export default function Home({ onOpenBrochure }) {
         <div className="relative z-10 grid items-center gap-12 lg:grid-cols-12 lg:gap-12 xl:gap-16">
           {/* Left Column: Open Kinetic Typography & CTAs */}
           <div className="flex flex-col items-center text-center lg:col-span-7 lg:items-start lg:text-left">
-            {/* Open Institutional Eyebrow (No Box) */}
+            {/* Live Event Pill */}
             <motion.div
               variants={fadeUp}
               initial="hidden"
               animate="visible"
-              custom={0.05}
-              className="mb-6 flex flex-wrap items-center justify-center gap-3.5 lg:justify-start"
+              custom={0.02}
+              className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-[#0B1534]/80 px-3.5 py-1.5 backdrop-blur-md shadow-[0_0_20px_rgba(4,210,253,0.16)]"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#04D2FD] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#40F0FF]" />
+              </span>
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#9AD8F5] sm:text-[11px]">
+                {SYMPOSIUM_INFO.sponsorship} · {SYMPOSIUM_INFO.dateDisplay}
+              </span>
+            </motion.div>
+
+            {/* Open Institutional Eyebrow */}
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.06}
+              className="mb-6 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-3.5 sm:text-left lg:justify-start"
             >
               <img
                 src={COLLEGE_INFO.logoUrl}
@@ -147,14 +164,14 @@ export default function Home({ onOpenBrochure }) {
                   e.currentTarget.src = COLLEGE_INFO.logoFallbackUrl;
                 }}
                 alt={`${COLLEGE_INFO.name} official logo`}
-                className="h-11 w-11 rounded-full bg-white/95 p-1 object-contain ring-2 ring-[#04D2FD]/40 sm:h-12 sm:w-12"
+                className="h-12 w-12 shrink-0 rounded-full bg-white/95 p-1 object-contain ring-2 ring-[#04D2FD]/45 shadow-[0_0_18px_rgba(4,210,253,0.28)]"
               />
-              <div className="h-8 w-px bg-gradient-to-b from-[#04D2FD] to-[#D946EF] opacity-70" />
-              <div className="text-left">
-                <p className="font-heading text-xs font-bold tracking-[0.14em] text-white uppercase sm:text-sm">
+              <div className="hidden h-8 w-px bg-gradient-to-b from-[#04D2FD] to-[#D946EF] opacity-70 sm:block" />
+              <div className="text-center sm:text-left">
+                <p className="font-heading text-xs font-bold leading-snug tracking-[0.12em] text-white uppercase sm:text-sm">
                   {COLLEGE_INFO.name}
                 </p>
-                <p className="font-mono text-[11px] font-medium text-[#9AD8F5]">
+                <p className="mt-0.5 font-mono text-[11px] font-medium leading-relaxed text-[#9AD8F5]">
                   {DEPARTMENT_INFO.name} · {SYMPOSIUM_INFO.level}
                 </p>
               </div>
@@ -167,7 +184,7 @@ export default function Home({ onOpenBrochure }) {
               mode="chars"
               immediate
               delay={0.14}
-              className="font-display text-[2.5rem] font-black leading-[1.02] tracking-[0.06em] text-white drop-shadow-[0_0_40px_rgba(4,210,253,0.4)] sm:whitespace-nowrap sm:text-5xl lg:text-6xl xl:text-7xl"
+              className="font-display text-5xl font-black leading-[0.98] tracking-tight text-white drop-shadow-[0_0_40px_rgba(4,210,253,0.4)] sm:whitespace-nowrap sm:text-6xl lg:text-7xl xl:text-[5.25rem]"
             />
 
             <motion.p
@@ -175,7 +192,7 @@ export default function Home({ onOpenBrochure }) {
               initial="hidden"
               animate="visible"
               custom={0.26}
-              className="mt-4 font-display text-base font-extrabold tracking-[0.18em] text-dexus-gradient sm:text-xl lg:text-2xl"
+              className="mt-4 font-heading text-base font-extrabold tracking-[0.16em] text-dexus-gradient sm:text-xl lg:text-2xl"
             >
               {SYMPOSIUM_INFO.tagline}
             </motion.p>
@@ -190,13 +207,13 @@ export default function Home({ onOpenBrochure }) {
               State-level intercollegiate technology symposium uniting coding, generative AI, and innovation under one roof.
             </motion.p>
 
-            {/* Open Inline Metadata Strip (No Pill Boxes) */}
+            {/* Open Inline Metadata Strip */}
             <motion.div
               variants={fadeUp}
               initial="hidden"
               animate="visible"
               custom={0.46}
-              className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-y border-white/10 py-3.5 text-xs font-semibold sm:text-sm lg:justify-start"
+              className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 border-y border-white/10 py-3.5 text-xs font-semibold sm:gap-x-6 sm:text-sm lg:justify-start"
             >
               <span className="inline-flex items-center gap-2 text-white">
                 <Calendar className="h-4 w-4 text-[#04D2FD]" />
@@ -224,7 +241,7 @@ export default function Home({ onOpenBrochure }) {
             >
               <MagneticButton
                 onClick={() => scrollToSection('register')}
-                className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#04D2FD] via-[#7C3AED] to-[#D946EF] px-8 py-4 font-display text-sm font-bold tracking-wider text-white shadow-[0_0_36px_rgba(4,210,253,0.45)] transition hover:brightness-110 sm:w-auto lg:px-10 lg:py-4 lg:text-base"
+                className="dexus-shimmer-btn inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#04D2FD] via-[#7C3AED] to-[#D946EF] px-8 py-4 font-display text-sm font-bold tracking-wider text-white shadow-[0_0_36px_rgba(4,210,253,0.45)] transition hover:brightness-110 sm:w-auto lg:px-10 lg:py-4 lg:text-base"
               >
                 <Sparkles className="h-5 w-5" />
                 REGISTER NOW
@@ -250,18 +267,18 @@ export default function Home({ onOpenBrochure }) {
             custom={0.2}
             className="hero-parallax-logo flex flex-col items-center lg:col-span-5"
           >
-            <div className="relative flex items-center justify-center py-6">
+            <div className="relative flex items-center justify-center py-8 sm:py-6">
               {!prefersReduced && (
                 <>
                   <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
-                    className="pointer-events-none absolute -inset-4 rounded-full border border-dashed border-[#04D2FD]/35 sm:-inset-7"
+                    className="pointer-events-none absolute -inset-3 rounded-full border border-dashed border-[#04D2FD]/35 sm:-inset-7"
                   />
                   <motion.div
                     animate={{ rotate: -360 }}
                     transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}
-                    className="pointer-events-none absolute -inset-8 rounded-full border border-[#D946EF]/25 sm:-inset-12"
+                    className="pointer-events-none absolute -inset-6 rounded-full border border-[#D946EF]/25 sm:-inset-12"
                   />
                   <motion.div
                     animate={{ scale: [1, 1.08, 1], opacity: [0.35, 0.6, 0.35] }}
@@ -297,34 +314,40 @@ export default function Home({ onOpenBrochure }) {
               />
             </div>
 
-            {/* Open Typographic Countdown (No Boxes) */}
+            {/* Glassmorphic Countdown Grid */}
             <div className="mt-8 w-full max-w-md">
-              <p className="mb-3 text-center font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-[#9AD8F5]/80">
+              <p className="mb-3 text-center font-mono text-[11px] font-semibold uppercase tracking-[0.26em] text-[#9AD8F5]/85">
                 Symposium Launch Countdown
               </p>
-              <div className="flex items-center justify-center gap-2.5 sm:gap-6">
+              <div className="grid grid-cols-4 gap-2 sm:gap-3.5">
                 {[
                   ['Days', countdown.days],
                   ['Hours', countdown.hours],
                   ['Mins', countdown.minutes],
                   ['Secs', countdown.seconds],
                 ].map(([label, val], idx) => (
-                  <div key={label} className="flex items-center gap-2.5 sm:gap-6">
-                    <motion.div
-                      whileHover={{ y: -3, scale: 1.05 }}
-                      className="text-center"
-                    >
-                      <div className="font-mono text-2xl font-black tabular-nums text-white drop-shadow-[0_0_14px_rgba(4,210,253,0.45)] sm:text-4xl">
-                        {String(val).padStart(2, '0')}
-                      </div>
-                      <div className="mt-1 font-mono text-[9px] font-semibold uppercase tracking-widest text-[#40F0FF] sm:text-[10px]">
-                        {label}
-                      </div>
-                    </motion.div>
-                    {idx < 3 && (
-                      <span className="font-mono text-xl font-bold text-[#D946EF]/60 sm:text-2xl">:</span>
-                    )}
-                  </div>
+                  <motion.div
+                    key={label}
+                    whileHover={{ y: -4, scale: 1.04 }}
+                    transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+                    className="relative overflow-hidden rounded-2xl border border-cyan-400/25 bg-[#0B1534]/75 px-2 py-3 text-center backdrop-blur-md shadow-[0_10px_24px_rgba(1,3,9,0.55)] sm:py-3.5"
+                  >
+                    <div
+                      className="pointer-events-none absolute inset-x-0 top-0 h-px"
+                      style={{
+                        background:
+                          idx % 2 === 0
+                            ? 'linear-gradient(90deg, transparent, #04D2FD, transparent)'
+                            : 'linear-gradient(90deg, transparent, #D946EF, transparent)',
+                      }}
+                    />
+                    <div className="font-display text-2xl font-black tabular-nums text-white drop-shadow-[0_0_14px_rgba(4,210,253,0.45)] sm:text-3xl lg:text-4xl">
+                      {String(val).padStart(2, '0')}
+                    </div>
+                    <div className="mt-1 font-mono text-[9px] font-bold uppercase tracking-widest text-[#40F0FF] sm:text-[10px]">
+                      {label}
+                    </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
@@ -366,7 +389,7 @@ export default function Home({ onOpenBrochure }) {
 
           {/* Sleek Open Filter Tabs (No Box Container) */}
           <div className="flex flex-wrap items-center gap-1 sm:gap-2">
-            {['All', 'Technical', 'Non-Technical', 'Individual', 'Team'].map((tab) => {
+            {['All', 'Solo', 'Team'].map((tab) => {
               const active = eventFilter === tab;
               return (
                 <motion.button
@@ -380,8 +403,9 @@ export default function Home({ onOpenBrochure }) {
                   }`}
                 >
                   <span className="relative z-10 flex items-center gap-1.5">
-                    {tab === 'Team' && <Users className="h-3.5 w-3.5" />}
                     {tab === 'All' && <Layers className="h-3.5 w-3.5" />}
+                    {tab === 'Solo' && <User className="h-3.5 w-3.5" />}
+                    {tab === 'Team' && <Users className="h-3.5 w-3.5" />}
                     {tab}
                   </span>
                   {active && (
@@ -453,21 +477,21 @@ export default function Home({ onOpenBrochure }) {
             </motion.span>
           </div>
 
-          <div className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
             {GENERAL_RULES.map((rule, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.4, delay: index * 0.03 }}
-                whileHover={{ x: 6 }}
-                className="group relative flex items-start gap-4 border-b border-white/10 pb-4 transition-colors hover:border-[#FF2A4B]/50"
+                whileHover={{ y: -3, borderColor: 'rgba(255,42,75,0.5)' }}
+                className="group relative flex items-start gap-3.5 rounded-2xl border border-white/10 bg-[#0B1534]/55 p-4 backdrop-blur-md transition-all duration-300"
               >
-                <span className="font-mono text-lg font-black text-[#FF2A4B]/70 transition-colors group-hover:text-[#FF2A4B]">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#FF2A4B]/40 bg-[#FF0030]/15 font-mono text-xs font-black text-[#FF4D6D] transition-colors group-hover:bg-[#FF0030]/25 group-hover:text-white">
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                <p className="text-sm leading-relaxed text-slate-300 transition-colors group-hover:text-white">
+                <p className="text-xs leading-relaxed text-slate-300 transition-colors group-hover:text-white sm:text-sm">
                   {rule}
                 </p>
               </motion.div>
@@ -480,7 +504,7 @@ export default function Home({ onOpenBrochure }) {
           SECTION 3: REGISTRATION WORKFLOW (INCLUDES PAYMENT)
       ====================================================================== */}
       <section id="register" className="dexus-container gsap-section-reveal py-20 lg:py-24">
-        <div className="mb-12 text-center">
+        <div className="mb-10 text-center">
           <span className="font-mono text-xs font-semibold uppercase tracking-[0.25em] text-[#04D2FD] lg:text-sm">
             02 // STUDENT REGISTRATION PORTAL
           </span>
@@ -490,11 +514,13 @@ export default function Home({ onOpenBrochure }) {
             className="mt-2 font-display text-3xl font-black text-white sm:text-4xl lg:text-5xl xl:text-6xl"
           />
           <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-300 lg:text-base">
-            Complete the 8-step guided registration flow with Google Sign-In, multi-event selection, UPI payment, and instant pass generation.
+            Quick 4-step registration — sign in, pick your events, add members, and submit UPI payment in under a minute.
           </p>
         </div>
 
-        <RegistrationForm preselectedEventId={preselectedEventId} />
+        <div className="dexus-glass dexus-animated-border rounded-3xl p-4 sm:p-6 lg:p-8">
+          <RegistrationForm preselectedEventId={preselectedEventId} />
+        </div>
       </section>
 
       {/* =====================================================================
@@ -622,8 +648,8 @@ export default function Home({ onOpenBrochure }) {
           </p>
         </div>
 
-        {/* Open Organizing Committee Grid (Left Neon Accent Lines, Zero Boxes) */}
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Glass Organizing Committee Grid */}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {ORGANIZING_COMMITTEE.map((group, idx) => (
             <motion.div
               key={group.role}
@@ -631,8 +657,8 @@ export default function Home({ onOpenBrochure }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.45, delay: idx * 0.06 }}
-              whileHover={{ x: 4 }}
-              className="border-l-2 border-[#04D2FD]/50 pl-5"
+              whileHover={{ y: -4 }}
+              className="rounded-2xl border border-white/10 bg-[#0B1534]/55 p-5 backdrop-blur-md transition-colors hover:border-[#04D2FD]/45"
             >
               <p className="font-mono text-xs font-bold tracking-widest text-[#04D2FD] uppercase">
                 {group.role}
@@ -655,8 +681,8 @@ export default function Home({ onOpenBrochure }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.45, delay: 0.3 }}
-            whileHover={{ x: 4 }}
-            className="border-l-2 border-[#D946EF]/60 pl-5 sm:col-span-2 lg:col-span-1"
+            whileHover={{ y: -4 }}
+            className="rounded-2xl border border-[#D946EF]/30 bg-[#0B1534]/55 p-5 backdrop-blur-md transition-colors hover:border-[#D946EF]/60 sm:col-span-2 lg:col-span-1"
           >
             <p className="font-mono text-xs font-bold tracking-widest text-[#9AD8F5] uppercase">
               STUDENT REPRESENTATIVES
@@ -675,7 +701,7 @@ export default function Home({ onOpenBrochure }) {
         <div className="mt-16 grid gap-12 border-t border-white/10 pt-14 lg:grid-cols-2">
           {/* Host College */}
           <div className="space-y-6">
-            <div className="flex items-center gap-5">
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
               <img
                 src={COLLEGE_INFO.logoUrl}
                 onError={(e) => {
@@ -713,7 +739,7 @@ export default function Home({ onOpenBrochure }) {
 
           {/* Organizing Department */}
           <div className="space-y-6">
-            <div className="flex items-center gap-5">
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
               <img
                 src={DEPARTMENT_INFO.dexusLogoUrl}
                 onError={(e) => {

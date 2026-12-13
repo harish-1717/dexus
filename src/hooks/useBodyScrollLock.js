@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 let activeLockCount = 0;
 let savedScrollY = 0;
+let savedPathname = '';
 let previousStyles = null;
 let lastTouchY = 0;
 
@@ -75,6 +76,7 @@ function lockBackgroundScroll() {
   if (activeLockCount > 1) return;
 
   savedScrollY = getCurrentScrollY();
+  savedPathname = window.location.pathname;
   const html = document.documentElement;
   const body = document.body;
 
@@ -113,7 +115,9 @@ function unlockBackgroundScroll() {
 
   const html = document.documentElement;
   const body = document.body;
-  const restoreY = savedScrollY;
+  const lockPathname = savedPathname;
+  const sameRoute = window.location.pathname === lockPathname;
+  const restoreY = sameRoute ? savedScrollY : 0;
   const prevHtmlScrollBehavior = previousStyles?.htmlScrollBehavior ?? '';
 
   html.style.scrollBehavior = 'auto';
@@ -141,9 +145,10 @@ function unlockBackgroundScroll() {
   }
 
   requestAnimationFrame(() => {
-    window.scrollTo(0, restoreY);
+    const finalY = window.location.pathname === lockPathname ? restoreY : 0;
+    window.scrollTo(0, finalY);
     if (window.__dexusLenis && typeof window.__dexusLenis.scrollTo === 'function') {
-      window.__dexusLenis.scrollTo(restoreY, { immediate: true, force: true });
+      window.__dexusLenis.scrollTo(finalY, { immediate: true, force: true });
     }
     html.style.scrollBehavior = prevHtmlScrollBehavior;
     previousStyles = null;

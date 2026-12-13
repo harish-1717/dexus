@@ -1083,7 +1083,9 @@ export default function RegistrationForm({ preselectedEventId = null }) {
           ctaLabel="Enter My Dashboard"
           onComplete={() => {
             setRevealOpen(false);
-            navigate('/dashboard');
+            requestAnimationFrame(() => {
+              navigate('/dashboard');
+            });
           }}
           onClose={() => setRevealOpen(false)}
         />

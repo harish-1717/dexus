@@ -539,8 +539,7 @@ export default function Dashboard() {
         <motion.div
           variants={fadeUp}
           initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
+          animate="visible"
           className="mt-14 border-t border-white/10 pt-10"
         >
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2">

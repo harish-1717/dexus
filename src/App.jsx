@@ -14,12 +14,12 @@ import Footer from './components/Footer/Footer';
 import BrochurePreviewModal from './components/BrochurePreviewModal/BrochurePreviewModal';
 import Home from './pages/Home/Home';
 import Register from './pages/Register/Register';
+import Dashboard from './pages/Dashboard/Dashboard';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const EventDetails = lazy(() => import('./pages/EventDetails/EventDetails'));
 const Confirmation = lazy(() => import('./pages/Confirmation/Confirmation'));
-const Dashboard = lazy(() => import('./pages/Dashboard/Dashboard'));
 const Admin = lazy(() => import('./pages/Admin/Admin'));
 
 function ScrollToHashOrTop() {
@@ -95,7 +95,7 @@ function AppShell() {
         <Suspense fallback={<RouteFallback />}>
           <motion.div
             key={location.pathname}
-            initial={{ opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           >

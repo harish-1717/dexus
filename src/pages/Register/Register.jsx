@@ -38,19 +38,22 @@ export default function Register() {
         animate="visible"
         className="mb-10 text-center"
       >
-        <h1 className="font-display text-3xl font-black text-white sm:text-4xl lg:text-5xl">
-          DEXUS 2K26 REGISTRATION
+        <span className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">
+          Student Registration Portal
+        </span>
+        <h1 className="mt-2 font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
+          DEXUS <span className="font-serif italic font-normal text-cyan-300">2K26</span> Registration
         </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-300 lg:text-base">
-          Individual participant portal for{' '}
-          <span className="text-[#9AD8F5]">
+        <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-400 lg:text-base">
+          Register your college squad or sign in with existing team credentials for{' '}
+          <span className="text-slate-200">
             {DEPARTMENT_INFO.eligibleStreams.join(', ')}
-          </span>{' '}
-          students.
+          </span>
+          .
         </p>
       </motion.div>
 
-      <div className="dexus-glass dexus-animated-border rounded-3xl p-4 sm:p-6 lg:p-8">
+      <div className="dexus-glass dexus-animated-border rounded-2xl p-3.5 sm:p-7 lg:p-9">
         <RegistrationForm preselectedEventId={preselectedEventId} />
       </div>
 

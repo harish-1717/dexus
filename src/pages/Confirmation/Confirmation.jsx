@@ -17,8 +17,10 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { fetchRegistrationById } from '../../firebase/firestore';
+import { fetchAllocationForTeam } from '../../firebase/lotAllocation';
 import { COLLEGE_INFO, DEPARTMENT_INFO, SYMPOSIUM_INFO } from '../../data/symposiumData';
 import { scaleReveal } from '../../animations/variants';
+import LotEmblem from '../../components/LotEmblem/LotEmblem';
 
 function getPaymentBadge(status) {
   const s = (status || 'pending').toLowerCase();
@@ -48,7 +50,30 @@ export default function Confirmation() {
   const location = useLocation();
   const { user, userRegistrations, authLoading } = useAuth();
   const [record, setRecord] = useState(location.state?.registration || null);
+  const [liveAllocation, setLiveAllocation] = useState(null);
   const [loading, setLoading] = useState(!location.state?.registration);
+
+  useEffect(() => {
+    if (!record) {
+      setLiveAllocation(null);
+      return undefined;
+    }
+    let active = true;
+    fetchAllocationForTeam({
+      allocationId: record.allocationId,
+      collegeId: record.collegeId,
+      collegeName: record.collegeName,
+      departmentId: record.departmentId,
+      departmentName: record.departmentName,
+    })
+      .then((alloc) => {
+        if (active && alloc) setLiveAllocation(alloc);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [record]);
 
   useEffect(() => {
     if (location.state?.registration) {
@@ -85,17 +110,19 @@ export default function Confirmation() {
       ? record.members.map((m, i) => `  ${i + 1}. ${m.name} (${m.phone})`).join('\n')
       : `  1. ${record.participantName || record.userName} (${record.mobile || ''})`;
 
+    const resolvedTeamName = liveAllocation?.lotName || record.lotName || 'Assigned by Organizers';
+
     const text = [
       '====================================================',
       'DEXUS 2K26 — OFFICIAL REGISTRATION CONFIRMATION PASS',
       `${DEPARTMENT_INFO.name} | ${COLLEGE_INFO.name}`,
       '====================================================',
       `Registration ID   : ${record.registrationId}`,
-      `Account           : ${record.userName || record.participantName} (${record.userEmail || record.email})`,
+      `Team Account      : ${record.userEmail || record.email}`,
       `College           : ${record.collegeName}`,
       `Department        : ${record.departmentName || record.department}`,
       `Event             : ${record.eventName}`,
-      `Team Name         : ${record.teamName || 'Individual'}`,
+      `Team Name         : ${resolvedTeamName}`,
       'Members:',
       membersText,
       `Total Amount      : ₹${record.totalAmount ?? record.registrationFee ?? 200}`,
@@ -136,21 +163,21 @@ export default function Confirmation() {
           </h1>
           <p className="mt-2 text-sm text-slate-300">
             {registrationId
-              ? `Sign in with the Google account linked to ${registrationId} to view your private registration pass.`
-              : 'Sign in or complete registration first to view your confirmation pass.'}
+              ? `Sign in with the team email and password linked to ${registrationId} to view your private registration pass.`
+              : 'Sign in with your team account or complete registration first to view your confirmation pass.'}
           </p>
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               to="/register"
-              className="rounded-xl bg-gradient-to-r from-[#04D2FD] to-[#D946EF] px-5 py-2.5 text-sm font-bold text-white"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-white px-6 py-2.5 text-sm font-bold text-[#06070B] transition hover:bg-cyan-50 sm:w-auto"
             >
               Go to Registration
             </Link>
             <Link
               to="/dashboard"
-              className="rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-slate-200"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-white/15 bg-white/5 px-6 py-2.5 text-sm font-semibold text-slate-200 transition hover:text-white sm:w-auto"
             >
-              My Dashboard
+              My Pass
             </Link>
           </div>
         </div>
@@ -172,22 +199,22 @@ export default function Confirmation() {
           Back to My Dashboard
         </Link>
 
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 py-2.5 text-xs font-semibold text-[#40F0FF] transition hover:bg-cyan-400/20 lg:text-sm"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 py-2.5 text-xs font-semibold text-[#40F0FF] transition hover:bg-cyan-400/20 sm:w-auto lg:text-sm"
           >
-            <Printer className="h-4 w-4" />
-            Print / Save PDF
+            <Printer className="h-4 w-4 shrink-0" />
+            <span>Print / Save PDF</span>
           </button>
           <button
             type="button"
             onClick={handleDownloadSummary}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] to-[#D946EF] px-5 py-2.5 text-xs font-bold text-white shadow-glow-cyan transition hover:brightness-110 lg:text-sm"
+            className="dexus-shimmer-btn inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-[#06070B] transition hover:bg-cyan-50 sm:w-auto lg:text-sm"
           >
-            <Download className="h-4 w-4" />
-            Download Pass Summary
+            <Download className="h-4 w-4 shrink-0" />
+            <span>Download Pass Summary</span>
           </button>
         </div>
       </div>
@@ -197,9 +224,9 @@ export default function Confirmation() {
         variants={scaleReveal}
         initial="hidden"
         animate="visible"
-        className="dexus-glass print-pass overflow-hidden rounded-3xl"
+        className="dexus-glass print-pass overflow-hidden rounded-2xl"
       >
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-cyan-400/20 bg-gradient-to-r from-[#04D2FD]/15 via-[#7C3AED]/15 to-[#D946EF]/15 p-6 sm:p-8 lg:p-10">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] bg-[#0B0E16] p-5 sm:p-8 lg:p-10">
           <div className="flex items-center gap-4">
             <img
               src={DEPARTMENT_INFO.dexusLogoUrl}
@@ -207,12 +234,12 @@ export default function Confirmation() {
                 e.currentTarget.src = DEPARTMENT_INFO.dexusLogoFallbackUrl;
               }}
               alt="DEXUS 2K26"
-              className="h-14 w-auto lg:h-16"
+              className="h-14 w-auto shrink-0 lg:h-16"
             />
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#40F0FF]">
-                <Ticket className="h-3.5 w-3.5" />
-                Official Symposium Pass
+                <Ticket className="h-3.5 w-3.5 shrink-0" />
+                <span>Official Symposium Pass</span>
               </div>
               <h1 className="font-display text-2xl font-black text-white sm:text-3xl lg:text-4xl">
                 {SYMPOSIUM_INFO.title}
@@ -223,7 +250,7 @@ export default function Confirmation() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-cyan-400/35 bg-[#070E23]/85 px-5 py-3 text-right">
+          <div className="w-full rounded-2xl border border-cyan-400/35 bg-[#070E23]/85 px-5 py-3 text-left sm:w-auto sm:text-right">
             <div className="font-mono text-[10px] uppercase tracking-widest text-slate-400">
               Registration ID
             </div>
@@ -254,15 +281,37 @@ export default function Confirmation() {
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="rounded-2xl border border-white/10 bg-[#070E23]/75 p-5">
-              <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                Registered Event &amp; Team
-              </div>
-              <div className="mt-1 font-display text-lg font-bold text-white lg:text-xl">
-                {record.eventName}
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
+                    Registered Event &amp; Team
+                  </div>
+                  <div className="mt-1 font-display text-lg font-bold text-white lg:text-xl">
+                    {record.eventName}
+                  </div>
+                </div>
+                <LotEmblem
+                  lot={
+                    liveAllocation?.lotId ||
+                    liveAllocation?.lotName ||
+                    record.lotId ||
+                    record.lotName ||
+                    null
+                  }
+                  size={48}
+                  className="h-12 w-12 shrink-0"
+                />
               </div>
               <div className="mt-2 space-y-1 text-xs text-slate-300 lg:text-sm">
-                {record.teamName && <p>Team Name: <strong className="text-white">{record.teamName}</strong></p>}
-                <p>Account: {record.userName || record.participantName} ({record.userEmail || record.email})</p>
+                {(liveAllocation?.lotName || record.lotName) && (
+                  <p>
+                    Team Name:{' '}
+                    <strong className="font-mono uppercase tracking-wider text-cyan-300">
+                      {liveAllocation?.lotName || record.lotName}
+                    </strong>
+                  </p>
+                )}
+                <p>Team Account: <span className="break-all font-mono text-slate-200">{record.userEmail || record.email}</span></p>
                 <p>Transaction ID: <span className="font-mono text-white">{record.transactionId}</span></p>
               </div>
             </div>

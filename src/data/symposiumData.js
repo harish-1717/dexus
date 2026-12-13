@@ -8,7 +8,6 @@ export const SYMPOSIUM_INFO = {
   subtitle: 'AN INTERCOLLEGIATE TECHNOLOGY EXPERIENCE.',
   posterSubtitle: 'An Intercollegiate Technology Symposium',
   level: 'State Level Intercollegiate Meet',
-  sponsorship: 'ANJAC Management Sponsored',
   dateDisplay: '23 December 2026',
   posterDateDisplay: 'Wednesday 23rd, December 2K26',
   eventDateISO: '2026-12-23T09:00:00+05:30',
@@ -55,7 +54,7 @@ export const DEPARTMENT_INFO = {
     'Data Science',
     'Computer Applications',
   ],
-  ugPgNote: 'Combination of UG & PG will be allowed like UG CS & PG CS, UG DS and PG DS, IT, BCA & MCA.',
+  ugPgNote: 'Eligible UG & PG programmes within the same discipline share one combined team per college: BSc CS & MSc CS, BSc IT & MSc IT, BSc DS & MSc DS, and BCA & MCA.',
   dexusLogoUrl: '/assets/dexus-logo.webp',
   dexusLogoFallbackUrl: '/assets/dexus-logo.png',
 };
@@ -127,6 +126,35 @@ export const GENERAL_RULES = [
   'Judges decision will be final.',
   'E-Certificate will be provided for winners, runners and all the participants.',
 ];
+
+/**
+ * Shared eligibility details derived strictly from official DEXUS 2K26 event & department eligibility.
+ */
+export function getEventEligibilityDetails(event) {
+  if (!event) return [];
+  const teamNote =
+    event.teamSizeNote ||
+    (event.teamBased
+      ? event.minMembers === event.maxMembers
+        ? `Team Event (${event.minMembers} members per team).`
+        : `Team Event (${event.minMembers}–${event.maxMembers} members per team).`
+      : 'Individual Participation Only (1 participant per entry).');
+
+  return [
+    {
+      label: 'Participation Format',
+      value: teamNote,
+    },
+    {
+      label: 'Eligible Departments',
+      value: DEPARTMENT_INFO.eligibleStreams.join(', '),
+    },
+    {
+      label: 'UG & PG Streams',
+      value: DEPARTMENT_INFO.ugPgNote,
+    },
+  ];
+}
 
 export const EVENTS = [
   {
@@ -332,8 +360,6 @@ export const DEFAULT_EVENTS_SEED = [
     minMembers: 1,
     maxMembers: 1,
     registrationOpen: true,
-    venue: 'CS Lab 1 — ANJAC Block',
-    schedule: '23 Dec 2026 · 10:00 AM – 12:00 PM',
     accentColor: '#FBBF24',
     secondaryColor: '#04D2FD',
     image: '/assets/python-clash-logo.webp',
@@ -359,8 +385,6 @@ export const DEFAULT_EVENTS_SEED = [
     minMembers: 1,
     maxMembers: 1,
     registrationOpen: true,
-    venue: 'Main Auditorium',
-    schedule: '23 Dec 2026 · 11:00 AM – 01:00 PM',
     accentColor: '#04D2FD',
     secondaryColor: '#FBBF24',
     image: '/assets/human-vs-ai-logo.webp',
@@ -386,8 +410,6 @@ export const DEFAULT_EVENTS_SEED = [
     minMembers: 3,
     maxMembers: 3,
     registrationOpen: true,
-    venue: 'Seminar Hall A',
-    schedule: '23 Dec 2026 · 10:30 AM – 12:30 PM',
     accentColor: '#F59E0B',
     secondaryColor: '#04D2FD',
     image: '/assets/digital-detectives-logo.webp',
@@ -413,8 +435,6 @@ export const DEFAULT_EVENTS_SEED = [
     minMembers: 2,
     maxMembers: 2,
     registrationOpen: true,
-    venue: 'AI Innovation Lab',
-    schedule: '23 Dec 2026 · 01:30 PM – 03:00 PM',
     accentColor: '#D946EF',
     secondaryColor: '#04D2FD',
     image: '/assets/prompt-wars-logo.webp',
@@ -441,8 +461,6 @@ export const DEFAULT_EVENTS_SEED = [
     minMembers: 2,
     maxMembers: 2,
     registrationOpen: true,
-    venue: 'Media & Design Studio',
-    schedule: '23 Dec 2026 · 01:30 PM – 03:00 PM',
     accentColor: '#FBBF24',
     secondaryColor: '#D946EF',
     image: '/assets/pixel-perfect-logo.webp',
@@ -469,8 +487,6 @@ export const DEFAULT_EVENTS_SEED = [
     minMembers: 2,
     maxMembers: 3,
     registrationOpen: true,
-    venue: 'Conference Hall B',
-    schedule: '23 Dec 2026 · 02:00 PM – 04:00 PM',
     accentColor: '#FF0030',
     secondaryColor: '#F59E0B',
     image: '/assets/inovators-auction-logo.webp',
@@ -497,8 +513,6 @@ export const DEFAULT_EVENTS_SEED = [
     minMembers: 1,
     maxMembers: 1,
     registrationOpen: true,
-    venue: 'Online Pre-Submission + Main Stage Screening',
-    schedule: 'Pre-submit by 20 Dec 2026 · Screening 23 Dec 2026',
     accentColor: '#FF2A4B',
     secondaryColor: '#04D2FD',
     image: '/assets/ai-director-logo.webp',

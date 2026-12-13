@@ -1,8 +1,8 @@
 import admin from 'firebase-admin';
-import { verifyAdminRequest } from './_firebaseAdmin.js';
+import { verifyAdminRequest, sendApiError } from './_firebaseAdmin.js';
 
-const VALID_PAYMENT_STATUSES = ['Pending', 'Verified', 'Rejected'];
-const VALID_REG_STATUSES = ['Submitted', 'Confirmed', 'Waitlisted', 'Payment Rejected', 'Cancelled'];
+const VALID_PAYMENT_STATUSES = ['pending', 'verified', 'rejected'];
+const VALID_REG_STATUSES = ['pending', 'confirmed', 'approved', 'rejected', 'cancelled'];
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -17,46 +17,54 @@ export default async function handler(req, res) {
     if (!registrationDocId || typeof registrationDocId !== 'string') {
       return res.status(400).json({ error: 'registrationDocId is required.' });
     }
-    if (!VALID_PAYMENT_STATUSES.includes(paymentStatus)) {
+
+    const normalizedPayment = String(paymentStatus || '').trim().toLowerCase();
+    if (!VALID_PAYMENT_STATUSES.includes(normalizedPayment)) {
       return res.status(400).json({ error: 'Invalid paymentStatus value.' });
     }
 
+    const normalizedReqReg = registrationStatus
+      ? String(registrationStatus).trim().toLowerCase()
+      : '';
+    if (normalizedReqReg && !VALID_REG_STATUSES.includes(normalizedReqReg)) {
+      return res.status(400).json({ error: 'Invalid registrationStatus value.' });
+    }
+
     const nextRegStatus =
-      registrationStatus && VALID_REG_STATUSES.includes(registrationStatus)
-        ? registrationStatus
-        : paymentStatus === 'Verified'
-        ? 'Confirmed'
-        : paymentStatus === 'Rejected'
-        ? 'Payment Rejected'
-        : 'Submitted';
+      normalizedReqReg ||
+      (normalizedPayment === 'verified'
+        ? 'confirmed'
+        : normalizedPayment === 'rejected'
+        ? 'rejected'
+        : 'pending');
 
+    const safeRemarks = String(remarks ?? '').slice(0, 500);
     const now = admin.firestore.FieldValue.serverTimestamp();
-    const batch = db.batch();
 
-    batch.update(db.doc(`registrations/${registrationDocId}`), {
-      paymentStatus,
+    await db.doc(`registrations/${registrationDocId}`).update({
+      paymentStatus: normalizedPayment,
       registrationStatus: nextRegStatus,
-      adminRemarks: String(remarks).slice(0, 500),
+      adminRemarks: safeRemarks,
       verifiedBy: uid,
+      verifiedAt: normalizedPayment === 'pending' ? null : now,
+      updatedBy: uid,
       updatedAt: now,
+      statusHistory: admin.firestore.FieldValue.arrayUnion({
+        action: 'payment_verification',
+        paymentStatus: normalizedPayment,
+        registrationStatus: nextRegStatus,
+        remarks: safeRemarks,
+        by: uid,
+        at: new Date().toISOString(),
+      }),
     });
 
-    batch.update(db.doc(`payments/${registrationDocId}`), {
-      status: paymentStatus,
-      remarks: String(remarks).slice(0, 500),
-      verifiedBy: uid,
-      verifiedAt: paymentStatus === 'Pending' ? null : now,
-      updatedAt: now,
-    });
-
-    await batch.commit();
     return res.status(200).json({
       ok: true,
-      paymentStatus,
+      paymentStatus: normalizedPayment,
       registrationStatus: nextRegStatus,
     });
   } catch (err) {
-    const status = err.statusCode || 500;
-    return res.status(status).json({ error: err.message || 'Internal server error' });
+    return sendApiError(res, err);
   }
 }

@@ -25,6 +25,14 @@ export function generateRegistrationId() {
 }
 
 /**
+ * Generates an opaque, stable participant identity ID independent of name/mobile.
+ * Format: PRT-XXXXXXXX
+ */
+export function generateParticipantId() {
+  return `PRT-${randomCode(8)}`;
+}
+
+/**
  * Generates a unique team name/code for the team (not per event).
  * Format: DX-TEAM-XXXX
  */

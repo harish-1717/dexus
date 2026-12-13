@@ -14,11 +14,20 @@ import {
   updateEventAdmin,
   deleteEventAdmin,
   fetchAllStudentsAdmin,
+  fetchEventExportSourceDataAdmin,
   fetchPaymentSettings,
   updatePaymentSettingsAdmin,
   seedInitialDataAdmin,
 } from '../firebase/firestore';
+import {
+  initializeLotPoolAdmin,
+  fetchGlobalLotOverviewAdmin,
+  manualAllocateLotAdmin,
+  reassignLotAdmin,
+} from '../firebase/lotAllocation';
 import { auth } from '../firebase/firebase';
+import { checkIsAdmin } from '../firebase/auth';
+import { buildEventParticipantsExport } from '../utils/eventParticipantsExport';
 
 const USE_ADMIN_API = import.meta.env.VITE_USE_ADMIN_API === 'true';
 
@@ -83,6 +92,7 @@ export async function setRegistrationStatus({
     return callAdminApi('/api/admin/update-status', {
       registrationDocId,
       registrationStatus,
+      remarks,
     });
   }
   return updateRegistrationStatusAdmin({
@@ -90,6 +100,26 @@ export async function setRegistrationStatus({
     registrationStatus,
     adminUid,
     remarks,
+  });
+}
+
+export async function exportEventParticipantsJsonAdmin({ event }) {
+  const currentUser = auth?.currentUser;
+  if (!currentUser) {
+    throw new Error('Administrator sign-in is required to export event participants.');
+  }
+  const authorized = await checkIsAdmin(currentUser);
+  if (!authorized) {
+    throw new Error('Unauthorized: only approved DEXUS administrators may export event data.');
+  }
+  if (!event || !event.id) {
+    throw new Error('No event selected. Please select an event to export.');
+  }
+
+  const sourceData = await fetchEventExportSourceDataAdmin(event.id);
+  return buildEventParticipantsExport({
+    event,
+    ...sourceData,
   });
 }
 
@@ -108,4 +138,8 @@ export {
   fetchPaymentSettings,
   updatePaymentSettingsAdmin,
   seedInitialDataAdmin,
+  initializeLotPoolAdmin,
+  fetchGlobalLotOverviewAdmin,
+  manualAllocateLotAdmin,
+  reassignLotAdmin,
 };

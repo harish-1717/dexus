@@ -17,8 +17,21 @@ import {
   arrayUnion,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
-import { generateRegistrationId, normalizeCollegeSlug } from '../utils/idGenerator';
-import { DEFAULT_EVENTS_SEED, DEFAULT_PAYMENT_SETTINGS } from '../data/symposiumData';
+import {
+  generateRegistrationId,
+  generateParticipantId,
+  normalizeCollegeSlug,
+} from '../utils/idGenerator';
+import {
+  resolveDepartmentIdentity,
+  cleanDepartmentDisplayName,
+  normalizeDepartmentComparisonKey,
+  findEquivalentDepartmentOption,
+  sanitizeIndividualProgramme,
+  getDepartmentConflictSpecs,
+} from '../utils/departmentEligibility';
+import { DEFAULT_EVENTS_SEED, DEFAULT_PAYMENT_SETTINGS, EVENTS } from '../data/symposiumData';
+import { allocateGlobalTeamLot, initializeLotPoolAdmin } from './lotAllocation';
 
 function requireDb() {
   if (!isFirebaseConfigured || !db) {
@@ -35,8 +48,34 @@ export function calculateRegistrationTotal({ pricingModel = 'per_person', unitFe
   return fee * count;
 }
 
-// ============================================================================
-// COLLEGES
+export async function fetchTeamParticipants(userId) {
+  if (!isFirebaseConfigured || !db || !userId) return [];
+  const q = query(collection(db, 'students'), where('userId', '==', userId));
+  const snap = await getDocs(q);
+  const byId = new Map();
+  snap.docs.forEach((d) => {
+    const data = d.data() || {};
+    const participantId = data.participantId || d.id;
+    if (!byId.has(participantId)) {
+      const indProg = sanitizeIndividualProgramme(
+        data.individualProgramme || data.programme || ''
+      );
+      byId.set(participantId, {
+        id: d.id,
+        participantId,
+        name: data.name || '',
+        phone: data.phone || '',
+        individualProgramme: indProg,
+        programme: indProg,
+        collegeId: data.collegeId || '',
+        departmentId: data.departmentId || '',
+      });
+    }
+  });
+  return Array.from(byId.values()).sort((a, b) =>
+    (a.name || '').localeCompare(b.name || '')
+  );
+}
 // ============================================================================
 export async function fetchActiveColleges() {
   requireDb();
@@ -93,6 +132,155 @@ export async function fetchActiveDepartmentsByCollege(collegeId) {
     .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 }
 
+export async function fetchDepartmentsForCollege({ collegeId = '', collegeName = '' } = {}) {
+  if (!isFirebaseConfigured || !db) return [];
+  const candidateIds = Array.from(
+    new Set([collegeId, normalizeCollegeSlug(collegeName)].filter(Boolean))
+  );
+  if (candidateIds.length === 0) return [];
+
+  const snapshots = await Promise.all(
+    candidateIds.map((id) =>
+      getDocs(
+        query(
+          collection(db, 'departments'),
+          where('collegeId', '==', id),
+          where('active', '==', true)
+        )
+      )
+    )
+  );
+
+  const byId = new Map();
+  snapshots.forEach((snap) => {
+    snap.docs.forEach((d) => {
+      if (!byId.has(d.id)) {
+        byId.set(d.id, { id: d.id, ...d.data() });
+      }
+    });
+  });
+
+  return Array.from(byId.values()).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+}
+
+export async function createCustomDepartmentForCollege({
+  collegeId = '',
+  collegeName = '',
+  departmentName = '',
+  userId = '',
+  existingOptions = [],
+} = {}) {
+  requireDb();
+  const displayName = cleanDepartmentDisplayName(departmentName);
+  if (!displayName || displayName.length < 2) {
+    throw new Error('Please enter a valid department or programme combination name (at least 2 characters).');
+  }
+  if (displayName.length > 120) {
+    throw new Error('Department or combination name must be 120 characters or fewer.');
+  }
+  if (!userId) {
+    throw new Error('Please sign in to create a new department or programme combination.');
+  }
+
+  const resolvedCollegeId = (collegeId || normalizeCollegeSlug(collegeName) || '').trim();
+  if (!resolvedCollegeId) {
+    throw new Error('Please enter or select your college before creating a department.');
+  }
+
+  const existingDocs = await fetchDepartmentsForCollege({
+    collegeId: resolvedCollegeId,
+    collegeName,
+  });
+
+  const duplicate = findEquivalentDepartmentOption(displayName, existingOptions, existingDocs);
+  if (duplicate) {
+    const err = new Error(
+      `"${duplicate.label || duplicate.name}" already exists for this college. Please select it from the dropdown.`
+    );
+    err.code = 'DUPLICATE_DEPARTMENT';
+    err.existingOption = duplicate;
+    throw err;
+  }
+
+  const customIdentity = resolveDepartmentIdentity(displayName, {
+    optionType: 'custom',
+    isCustom: true,
+  });
+
+  const conflictCheck = await checkDepartmentConflictForCollege({
+    collegeId: resolvedCollegeId,
+    collegeName,
+    departmentName: displayName,
+    departmentSelection: customIdentity,
+    userId,
+    collegeDepartments: existingDocs,
+  });
+  if (conflictCheck.hasConflict) {
+    const err = new Error(conflictCheck.message);
+    err.code = conflictCheck.code;
+    err.conflict = conflictCheck.conflict;
+    throw err;
+  }
+
+  const docId = `${resolvedCollegeId}__${customIdentity.departmentId}`;
+  const docRef = doc(db, 'departments', docId);
+  try {
+    const existingExactSnap = await getDoc(docRef);
+    if (existingExactSnap.exists()) {
+      const existingData = { id: existingExactSnap.id, ...existingExactSnap.data() };
+      const err = new Error(
+        `"${existingData.name || displayName}" is already registered for this college.`
+      );
+      err.code = 'DUPLICATE_DEPARTMENT';
+      err.existingOption = {
+        value: existingData.id,
+        label: existingData.name || displayName,
+        departmentId: existingData.departmentId || customIdentity.departmentId,
+        optionType: existingData.isCustom ? 'custom' : 'college',
+        isCustom: Boolean(existingData.isCustom),
+        ...existingData,
+      };
+      throw err;
+    }
+  } catch (snapErr) {
+    // Rules evaluating `resource.data.active` without `resource == null` reject getDoc on non-existent docs;
+    // allow create rules (`!exists(...)`) still enforce uniqueness authoritatively on setDoc below.
+    if (snapErr?.code !== 'permission-denied') {
+      throw snapErr;
+    }
+  }
+
+  const payload = {
+    name: displayName,
+    normalizedKey: normalizeDepartmentComparisonKey(displayName),
+    collegeId: resolvedCollegeId,
+    collegeName: (collegeName || '').trim(),
+    departmentId: customIdentity.departmentId,
+    optionType: 'custom',
+    isCustom: true,
+    isCombinedTeam: Boolean(customIdentity.isCombinedTeam),
+    combinedProgrammes: Array.isArray(customIdentity.combinedProgrammes)
+      ? customIdentity.combinedProgrammes
+      : [],
+    constituentKeys: (customIdentity.combinedProgrammes || [])
+      .map((p) => normalizeDepartmentComparisonKey(p))
+      .filter(Boolean),
+    isSelfOnly: Boolean(customIdentity.isSelfOnly),
+    active: true,
+    createdBy: userId,
+    createdAtIso: new Date().toISOString(),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  await setDoc(docRef, payload);
+
+  return {
+    id: docId,
+    ...payload,
+  };
+}
+
 export async function fetchAllDepartmentsAdmin() {
   requireDb();
   const snap = await getDocs(collection(db, 'departments'));
@@ -127,11 +315,15 @@ export async function updateDepartmentAdmin(departmentId, updates) {
 export function normalizeEvent(docSnap) {
   const data = typeof docSnap.data === 'function' ? docSnap.data() : docSnap;
   const id = docSnap.id || data.id;
-  const teamBased = Boolean(data.teamBased || (data.maxMembers && data.maxMembers > 1));
-  const minMembers = Math.max(1, Number(data.minMembers) || 1);
-  const maxMembers = Math.max(minMembers, Number(data.maxMembers) || 1);
+  const seedFallback = DEFAULT_EVENTS_SEED.find((e) => e.id === id) || {};
+  const metaFallback = EVENTS.find((e) => e.id === id) || {};
+  const teamBased = Boolean(data.teamBased ?? seedFallback.teamBased ?? (data.maxMembers && data.maxMembers > 1));
+  const minMembers = Math.max(1, Number(data.minMembers ?? seedFallback.minMembers) || 1);
+  const maxMembers = Math.max(minMembers, Number(data.maxMembers ?? seedFallback.maxMembers) || 1);
   const modeBadge =
     data.modeBadge ||
+    metaFallback.modeBadge ||
+    seedFallback.modeBadge ||
     (teamBased
       ? minMembers === maxMembers
         ? `Team · ${minMembers} Members`
@@ -139,29 +331,39 @@ export function normalizeEvent(docSnap) {
       : 'Individual');
   const participationType =
     data.participationType ||
+    metaFallback.participationType ||
+    seedFallback.participationType ||
     (teamBased
       ? `Team Event (${minMembers === maxMembers ? minMembers : `${minMembers}–${maxMembers}`} Members)`
       : 'Individual Participation');
 
   return {
+    ...metaFallback,
+    ...seedFallback,
     ...data,
     id,
-    name: data.name || 'Untitled Event',
-    category: data.category || 'Technical',
-    description: data.description || data.shortDescription || '',
-    shortDescription: data.shortDescription || data.description || '',
-    registrationFee: Number(data.registrationFee ?? 200),
-    pricingModel: data.pricingModel === 'per_team' ? 'per_team' : 'per_person',
+    name: data.name || seedFallback.name || 'Untitled Event',
+    category: data.category || seedFallback.category || 'Technical',
+    description: data.description || data.shortDescription || seedFallback.description || '',
+    shortDescription: data.shortDescription || data.description || seedFallback.description || '',
+    registrationFee: Number(data.registrationFee ?? seedFallback.registrationFee ?? 200),
+    pricingModel: (data.pricingModel || seedFallback.pricingModel) === 'per_team' ? 'per_team' : 'per_person',
     teamBased,
     minMembers,
     maxMembers,
     registrationOpen: data.registrationOpen !== false,
     modeBadge,
     participationType,
-    accentColor: data.accentColor || '#04D2FD',
-    secondaryColor: data.secondaryColor || '#D946EF',
-    rules: Array.isArray(data.rules) ? data.rules : [],
-    highlights: Array.isArray(data.highlights) ? data.highlights : [],
+    teamSizeNote: data.teamSizeNote || metaFallback.teamSizeNote || seedFallback.teamSizeNote || '',
+    subCategory: data.subCategory || seedFallback.subCategory || '',
+    topics: Array.isArray(data.topics) && data.topics.length > 0 ? data.topics : metaFallback.topics || seedFallback.topics || [],
+    topicsNote: data.topicsNote || metaFallback.topicsNote || seedFallback.topicsNote || '',
+    image: data.image || seedFallback.image || '',
+    fallbackImage: data.fallbackImage || seedFallback.fallbackImage || '',
+    accentColor: data.accentColor || seedFallback.accentColor || '#04D2FD',
+    secondaryColor: data.secondaryColor || seedFallback.secondaryColor || '#D946EF',
+    rules: Array.isArray(data.rules) && data.rules.length > 0 ? data.rules : seedFallback.rules || [],
+    highlights: Array.isArray(data.highlights) && data.highlights.length > 0 ? data.highlights : seedFallback.highlights || [],
   };
 }
 
@@ -170,7 +372,10 @@ export async function fetchEvents() {
     return DEFAULT_EVENTS_SEED.map((ev) => normalizeEvent(ev));
   }
   try {
-    const snap = await getDocs(collection(db, 'events'));
+    const snap = await Promise.race([
+      getDocs(collection(db, 'events')),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('events_timeout')), 4000)),
+    ]);
     if (snap.empty) {
       return DEFAULT_EVENTS_SEED.map((ev) => normalizeEvent(ev));
     }
@@ -344,6 +549,7 @@ export async function createRegistrationRecord({
   }
 
   const sanitizedMembers = members.map((m) => ({
+    participantId: (m.participantId || '').trim() || generateParticipantId(),
     name: m.name.trim(),
     phone: m.phone.trim(),
   }));
@@ -372,7 +578,7 @@ export async function createRegistrationRecord({
     eventId,
     eventName: eventName.trim(),
     eventCategory: eventCategory || 'Technical',
-    teamName: teamName ? teamName.trim() : sanitizedMembers[0]?.name || '',
+    teamName: teamName ? teamName.trim() : '',
     members: sanitizedMembers,
     participantCount,
     pricingModel,
@@ -404,8 +610,9 @@ export async function createRegistrationRecord({
 
   // Create student records linked to college -> department -> registration
   sanitizedMembers.forEach((member) => {
-    const studentRef = doc(collection(db, 'students'));
+    const studentRef = doc(db, 'students', member.participantId);
     batch.set(studentRef, {
+      participantId: member.participantId,
       name: member.name,
       phone: member.phone,
       userId,
@@ -423,14 +630,103 @@ export async function createRegistrationRecord({
   return { id: registrationId, ...registrationPayload };
 }
 
+/**
+ * Checks whether registering `departmentName` / `departmentSelection` for a college
+ * conflicts with an existing mutually exclusive team in `teamAccounts`:
+ *   - Standalone UG/PG (`bsc-ds`, `msc-ds`) is blocked ONLY when Combined UG+PG (`data-science`) exists.
+ *   - Combined UG+PG (`data-science`) is blocked when standalone UG (`bsc-ds`) or PG (`msc-ds`) exists.
+ *   - Standalone `- Self` and `custom-*` departments never conflict.
+ */
+export async function checkDepartmentConflictForCollege({
+  collegeId = '',
+  collegeName = '',
+  departmentName = '',
+  departmentSelection = null,
+  userId = null,
+  collegeDepartments = null,
+}) {
+  if (!isFirebaseConfigured || !db) {
+    return { hasConflict: false, conflict: null };
+  }
+
+  const resolvedCollegeId = (collegeId || normalizeCollegeSlug(collegeName) || '').trim();
+  const displayCollege = (collegeName || resolvedCollegeId || 'this college').trim();
+  const rawDept = (departmentName || departmentSelection?.label || '').trim();
+  if (!resolvedCollegeId || !rawDept) {
+    return { hasConflict: false, conflict: null };
+  }
+
+  const resolvedCollegeDepts = Array.isArray(collegeDepartments)
+    ? collegeDepartments
+    : await fetchDepartmentsForCollege({ collegeId: resolvedCollegeId, collegeName }).catch(
+        () => []
+      );
+
+  const { identity, conflicts } = getDepartmentConflictSpecs(
+    departmentSelection || rawDept,
+    departmentSelection || {},
+    resolvedCollegeDepts
+  );
+  if (!conflicts.length) {
+    return { hasConflict: false, conflict: null, identity };
+  }
+
+  const conflictChecks = await Promise.all(
+    conflicts.map(async (item) => {
+      const conflictTeamKey = `${resolvedCollegeId}__${item.departmentId}`;
+      try {
+        const snap = await getDoc(doc(db, 'teamAccounts', conflictTeamKey));
+        return { item, snap, conflictTeamKey };
+      } catch {
+        return { item, snap: null, conflictTeamKey };
+      }
+    })
+  );
+
+  const blocking = conflictChecks.find(
+    ({ snap }) => snap && snap.exists() && (!userId || snap.data()?.ownerUid !== userId)
+  );
+  if (!blocking) {
+    return { hasConflict: false, conflict: null, identity };
+  }
+
+  const existingData = blocking.snap.data() || {};
+  const existingLabel = existingData.departmentName || blocking.item.label;
+  let code = 'TEAM_ELIGIBILITY_CONFLICT';
+  let message = '';
+
+  if (blocking.item.type === 'combined') {
+    code = 'COMBINED_TEAM_ALREADY_EXISTS';
+    message = `${displayCollege} already has a combined UG + PG team (${existingLabel}) registered. You cannot register a separate ${identity.departmentName} email account. Sign in with the combined team email, or choose a "- Self" option or create a new department.`;
+  } else {
+    code = 'STANDALONE_TEAM_ALREADY_EXISTS';
+    message = `${displayCollege} already has a separate ${existingLabel} team registered under another email account, so you cannot register a Combined UG + PG team (${identity.programmeName || identity.departmentName}). Register the other programme separately (UG or PG only), choose "- Self", or create a new department.`;
+  }
+
+  return {
+    hasConflict: true,
+    code,
+    message,
+    conflict: {
+      teamKey: blocking.conflictTeamKey,
+      departmentId: blocking.item.departmentId,
+      departmentName: existingLabel,
+      type: blocking.item.type,
+    },
+    identity,
+  };
+}
+
 export async function createMultiEventRegistrations({
   userId,
   userEmail,
   userName,
   userPhotoUrl = '',
+  collegeId = '',
   collegeName,
   collegeLocation = '',
   departmentName,
+  departmentSelection = null,
   eventEntries,
   transactionId,
 }) {
@@ -440,13 +736,77 @@ export async function createMultiEventRegistrations({
     throw new Error('Select at least one event to register.');
   }
 
-  const resolvedCollegeId = normalizeCollegeSlug(collegeName) || 'college';
-  const resolvedDepartmentId = normalizeCollegeSlug(departmentName) || 'department';
-
-  // Duplicate check across user's registrations
-  const existingSnap = await getDocs(
-    query(collection(db, 'registrations'), where('userId', '==', userId))
+  const resolvedCollegeId = (collegeId || normalizeCollegeSlug(collegeName) || 'college').trim();
+  const collegeDepartments = await fetchDepartmentsForCollege({
+    collegeId: resolvedCollegeId,
+    collegeName,
+  }).catch(() => []);
+  const { identity: deptIdentity, conflicts } = getDepartmentConflictSpecs(
+    departmentSelection || departmentName,
+    departmentSelection || {},
+    collegeDepartments
   );
+  const resolvedDepartmentId = deptIdentity.departmentId;
+  const resolvedDepartmentName = deptIdentity.isCombinedTeam
+    ? deptIdentity.departmentName
+    : departmentName.trim();
+  const teamKey = `${resolvedCollegeId}__${resolvedDepartmentId}`;
+
+  // Enforce 1 shared team account per college + canonical department teamKey,
+  // plus UG/PG vs Combined UG+PG mutual exclusion within the same college.
+  const teamAccountRef = doc(db, 'teamAccounts', teamKey);
+  const userRef = doc(db, 'users', userId);
+  const [teamAccountSnap, userSnap, existingSnap, existingStudentsSnap, ...conflictSnaps] =
+    await Promise.all([
+      getDoc(teamAccountRef),
+      getDoc(userRef),
+      getDocs(query(collection(db, 'registrations'), where('userId', '==', userId))),
+      getDocs(query(collection(db, 'students'), where('userId', '==', userId))),
+      ...conflicts.map((item) =>
+        getDoc(doc(db, 'teamAccounts', `${resolvedCollegeId}__${item.departmentId}`)).catch(
+          () => null
+        )
+      ),
+    ]);
+
+  if (teamAccountSnap.exists() && teamAccountSnap.data()?.ownerUid !== userId) {
+    const err = new Error(
+      deptIdentity.isCombinedTeam
+        ? `A shared team account (${deptIdentity.departmentName}) is already registered for ${collegeName.trim()}. ${deptIdentity.combinedProgrammes.join(' and ')} from the same college participate as one combined team — please sign in with your existing team email and password.`
+        : `A shared team account is already registered for ${collegeName.trim()} (${departmentName.trim()}). Please sign out and sign in with your team's existing email and password instead of creating a second account.`
+    );
+    err.code = 'TEAM_ACCOUNT_ALREADY_EXISTS';
+    throw err;
+  }
+
+  if (userSnap.exists() && userSnap.data()?.teamKey && userSnap.data().teamKey !== teamKey) {
+    const prev = userSnap.data();
+    const err = new Error(
+      `This team account is already bound to ${prev.collegeName || prev.collegeId} (${prev.departmentName || prev.departmentId}). Sign out and register a dedicated team account for ${collegeName.trim()} (${resolvedDepartmentName}).`
+    );
+    err.code = 'TEAM_ACCOUNT_MISMATCH';
+    throw err;
+  }
+
+  const blockingConflictIdx = conflictSnaps.findIndex(
+    (snap) => snap.exists() && snap.data()?.ownerUid !== userId
+  );
+  if (blockingConflictIdx !== -1) {
+    const conflictSpec = conflicts[blockingConflictIdx];
+    const existingLabel =
+      conflictSnaps[blockingConflictIdx].data()?.departmentName || conflictSpec.label;
+    const err = new Error(
+      conflictSpec.type === 'combined'
+        ? `${collegeName.trim()} already has a combined UG + PG team (${existingLabel}) registered. You cannot register a separate ${resolvedDepartmentName} email account. Sign in with the combined team email, or choose a "- Self" option or create a new department.`
+        : `${collegeName.trim()} already has a separate ${existingLabel} team registered under another email account, so you cannot register a Combined UG + PG team (${deptIdentity.programmeName || resolvedDepartmentName}). Register the other programme separately (UG or PG only), choose "- Self", or create a new department.`
+    );
+    err.code =
+      conflictSpec.type === 'combined'
+        ? 'COMBINED_TEAM_ALREADY_EXISTS'
+        : 'STANDALONE_TEAM_ALREADY_EXISTS';
+    throw err;
+  }
+
   const existingRegs = existingSnap.docs.map((d) => d.data());
   const activeEventIds = new Set(
     existingRegs
@@ -464,9 +824,71 @@ export async function createMultiEventRegistrations({
     }
   }
 
+  // Atomically resolve or allocate the global college-department lot & DEXUS number
+  const allocation = await allocateGlobalTeamLot({
+    collegeId: resolvedCollegeId,
+    collegeName,
+    departmentId: resolvedDepartmentId,
+    departmentName: resolvedDepartmentName,
+    departmentMeta: deptIdentity,
+    assignedBy: userId,
+  });
+
   const nowIso = new Date().toISOString();
   const batch = writeBatch(db);
   const createdRecords = [];
+
+  if (!teamAccountSnap.exists()) {
+    batch.set(teamAccountRef, {
+      teamKey,
+      collegeId: resolvedCollegeId,
+      departmentId: resolvedDepartmentId,
+      collegeName: collegeName.trim(),
+      departmentName: resolvedDepartmentName,
+      isCombinedTeam: deptIdentity.isCombinedTeam,
+      combinedProgrammes: deptIdentity.combinedProgrammes,
+      ownerUid: userId,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  if (!userSnap.exists()) {
+    batch.set(userRef, {
+      uid: userId,
+      email: (userEmail || '').trim().toLowerCase(),
+      displayName: (userName || '').trim(),
+      role: 'participant',
+      teamKey,
+      collegeId: resolvedCollegeId,
+      collegeName: collegeName.trim(),
+      collegeLocation: collegeLocation.trim(),
+      departmentId: resolvedDepartmentId,
+      departmentName: resolvedDepartmentName,
+      programmeId: deptIdentity.programmeId,
+      programmeName: deptIdentity.programmeName,
+      isCombinedTeam: deptIdentity.isCombinedTeam,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } else if (!userSnap.data()?.teamKey) {
+    batch.set(
+      userRef,
+      {
+        teamKey,
+        collegeId: resolvedCollegeId,
+        collegeName: collegeName.trim(),
+        collegeLocation: collegeLocation.trim(),
+        departmentId: resolvedDepartmentId,
+        departmentName: resolvedDepartmentName,
+        programmeId: deptIdentity.programmeId,
+        programmeName: deptIdentity.programmeName,
+        isCombinedTeam: deptIdentity.isCombinedTeam,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+  }
   const grandTotal = eventEntries.reduce(
     (sum, entry) =>
       sum +
@@ -478,12 +900,55 @@ export async function createMultiEventRegistrations({
     0
   );
 
+  const existingStudentMap = new Map();
+  (existingStudentsSnap?.docs || []).forEach((d) => {
+    const data = d.data() || {};
+    const pid = data.participantId || d.id;
+    existingStudentMap.set(pid, { id: d.id, ...data });
+  });
+  const stagedStudentIds = new Set();
+  const batchParticipantProgMap = new Map();
+
   eventEntries.forEach((entry) => {
     const { event, members } = entry;
-    const sanitizedMembers = members.map((m) => ({
-      name: m.name.trim(),
-      phone: m.phone.trim(),
-    }));
+    const sanitizedMembers = members.map((m) => {
+      const participantId = (m.participantId || '').trim() || generateParticipantId();
+      const existingStu = existingStudentMap.get(participantId) || null;
+      const existingValidProg = sanitizeIndividualProgramme(
+        existingStu?.individualProgramme || existingStu?.programme || ''
+      );
+      const submittedProg = sanitizeIndividualProgramme(
+        m.individualProgramme ?? m.programme ?? ''
+      );
+      const standaloneFallback = !deptIdentity.isCombinedTeam
+        ? sanitizeIndividualProgramme(departmentName) ||
+          sanitizeIndividualProgramme(resolvedDepartmentName)
+        : '';
+
+      // Preserve existing valid individualProgramme (never overwrite with empty/undefined or combined group)
+      const resolvedIndividualProgramme =
+        submittedProg ||
+        batchParticipantProgMap.get(participantId) ||
+        existingValidProg ||
+        standaloneFallback ||
+        '';
+
+      if (resolvedIndividualProgramme) {
+        batchParticipantProgMap.set(participantId, resolvedIndividualProgramme);
+      }
+
+      return {
+        participantId,
+        name: m.name.trim(),
+        phone: m.phone.trim(),
+        ...(resolvedIndividualProgramme
+          ? {
+              individualProgramme: resolvedIndividualProgramme,
+              programme: resolvedIndividualProgramme,
+            }
+          : {}),
+      };
+    });
     const participantCount = sanitizedMembers.length;
     const eventTotal = calculateRegistrationTotal({
       pricingModel: event.pricingModel || 'per_person',
@@ -502,11 +967,21 @@ export async function createMultiEventRegistrations({
       collegeName: collegeName.trim(),
       collegeLocation: collegeLocation.trim(),
       departmentId: resolvedDepartmentId,
-      departmentName: departmentName.trim(),
+      departmentName: resolvedDepartmentName,
+      programmeGroup: resolvedDepartmentName,
+      programmeId: deptIdentity.programmeId,
+      programmeName: deptIdentity.programmeName,
+      isCombinedTeam: deptIdentity.isCombinedTeam,
+      combinedProgrammes: deptIdentity.combinedProgrammes,
+      allocationId: allocation.allocationId,
+      lotId: allocation.lotId,
+      lotName: allocation.lotName,
+      dexusNumber: allocation.dexusNumber,
       eventId: event.id,
       eventName: event.name.trim(),
       eventCategory: event.category || 'Technical',
-      teamName: sanitizedMembers[0]?.name || '',
+      // Team Name comes strictly from authoritative global allocation identity (never user/leader name)
+      teamName: allocation.lotName || '',
       teamLocked: true,
       members: sanitizedMembers,
       participantCount,
@@ -538,15 +1013,48 @@ export async function createMultiEventRegistrations({
     batch.set(doc(db, 'registrations', registrationId), registrationPayload);
 
     sanitizedMembers.forEach((member) => {
-      const studentRef = doc(collection(db, 'students'));
+      const existingStu = existingStudentMap.get(member.participantId);
+      const studentRef = doc(db, 'students', member.participantId);
+
+      if (existingStu) {
+        const existingValidProg = sanitizeIndividualProgramme(
+          existingStu.individualProgramme || existingStu.programme || ''
+        );
+        // Backfill missing individualProgramme only if existing doc lacks one (never overwrite valid value)
+        if (!existingValidProg && member.individualProgramme && !stagedStudentIds.has(member.participantId)) {
+          stagedStudentIds.add(member.participantId);
+          batch.update(studentRef, {
+            individualProgramme: member.individualProgramme,
+            programme: member.individualProgramme,
+            updatedAt: serverTimestamp(),
+          });
+        }
+        return;
+      }
+
+      if (stagedStudentIds.has(member.participantId)) {
+        return;
+      }
+      stagedStudentIds.add(member.participantId);
       batch.set(studentRef, {
+        participantId: member.participantId,
         name: member.name,
         phone: member.phone,
+        ...(member.individualProgramme
+          ? {
+              individualProgramme: member.individualProgramme,
+              programme: member.individualProgramme,
+            }
+          : {}),
         userId,
         collegeId: resolvedCollegeId,
         collegeName: collegeName.trim(),
         departmentId: resolvedDepartmentId,
-        departmentName: departmentName.trim(),
+        departmentName: resolvedDepartmentName,
+        programmeGroup: resolvedDepartmentName,
+        programmeId: deptIdentity.programmeId,
+        programmeName: deptIdentity.programmeName,
+        isCombinedTeam: deptIdentity.isCombinedTeam,
         registrationId,
         eventId: event.id,
         createdAt: serverTimestamp(),
@@ -557,7 +1065,7 @@ export async function createMultiEventRegistrations({
   });
 
   await batch.commit();
-  return createdRecords;
+  return { registrations: createdRecords, allocation };
 }
 
 export async function cancelUserRegistration(registrationDocId) {
@@ -598,6 +1106,50 @@ export async function fetchAllStudentsAdmin() {
   requireDb();
   const snap = await getDocs(collection(db, 'students'));
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+export async function fetchEventExportSourceDataAdmin(eventId) {
+  requireDb();
+  if (!eventId) {
+    throw new Error('No event selected. Select an event before exporting.');
+  }
+
+  const safeAdminCollection = async (collName) => {
+    try {
+      return await getDocs(collection(db, collName));
+    } catch (err) {
+      if (err?.code === 'permission-denied') {
+        return { docs: [] };
+      }
+      throw err;
+    }
+  };
+
+  const [regsSnap, allocsSnap, accountsSnap, usersSnap, studentsSnap] = await Promise.all([
+    getDocs(query(collection(db, 'registrations'), where('eventId', '==', eventId))),
+    getDocs(collection(db, 'lotAllocations')),
+    safeAdminCollection('teamAccounts'),
+    safeAdminCollection('users'),
+    getDocs(collection(db, 'students')),
+  ]);
+
+  return {
+    registrations: regsSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    lotAllocations: allocsSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    teamAccounts: accountsSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    // Only extract non-credential team login identifiers needed for export resolution
+    users: usersSnap.docs.map((d) => {
+      const data = d.data() || {};
+      return {
+        id: d.id,
+        uid: data.uid || d.id,
+        email: data.email || '',
+        role: data.role || 'participant',
+        teamKey: data.teamKey || '',
+      };
+    }),
+    students: studentsSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+  };
 }
 
 export async function updatePaymentVerificationAdmin({
@@ -696,4 +1248,7 @@ export async function seedInitialDataAdmin(adminUid) {
   }
 
   await batch.commit();
+
+  // 3. Ensure global 30-lot pool is initialized if missing
+  await initializeLotPoolAdmin();
 }

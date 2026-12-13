@@ -1,4 +1,8 @@
 import { DEPARTMENT_INFO, YEARS_OF_STUDY } from '../data/symposiumData';
+import {
+  isCombinedGroupLabel,
+  isEligibleCombinedProgramme,
+} from './departmentEligibility';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MOBILE_RE = /^[6-9]\d{9}$/;
@@ -19,7 +23,7 @@ export function validateParticipantStep(data) {
   if (!MOBILE_RE.test(cleanMobile)) {
     errors.mobile = 'Enter a valid 10-digit mobile number.';
   }
-  if (!DEPARTMENT_INFO.eligibleStreams.includes(data.department)) {
+  if (!DEPARTMENT_INFO.eligibleStreams.includes(data.department) && !isEligibleCombinedProgramme(data.department)) {
     errors.department = 'Select one of the eligible departments.';
   }
   if (!YEARS_OF_STUDY.includes(data.year)) {
@@ -83,7 +87,12 @@ export function isValidIndianMobile(phone = '') {
   return MOBILE_RE.test(clean);
 }
 
-export function validateTeamMembersStep({ members = [], event = null }) {
+export function validateTeamMembersStep({
+  members = [],
+  event = null,
+  isCombinedTeam = false,
+  combinedProgrammes = [],
+}) {
   const errors = {};
   const min = Math.max(1, Number(event?.minMembers) || 1);
   const max = Math.max(min, Number(event?.maxMembers) || 1);
@@ -97,19 +106,18 @@ export function validateTeamMembersStep({ members = [], event = null }) {
 
   const memberErrors = [];
   const seenPhones = new Set();
-  const seenNames = new Set();
+  const seenParticipantIds = new Set();
 
   (members || []).forEach((member, idx) => {
     const mErr = {};
     const name = (member?.name || '').trim();
     const phone = formatMobile(member?.phone || '');
+    const pid = (member?.participantId || '').trim();
+    const indProg = (member?.individualProgramme ?? member?.programme ?? '').trim();
 
+    // Identical names (e.g., two participants named "Arun") are explicitly allowed
     if (name.length < 2) {
       mErr.name = 'Enter full name (min 2 chars).';
-    } else if (seenNames.has(name.toLowerCase())) {
-      mErr.name = 'Duplicate participant name in team.';
-    } else {
-      seenNames.add(name.toLowerCase());
     }
 
     if (!MOBILE_RE.test(phone)) {
@@ -118,6 +126,24 @@ export function validateTeamMembersStep({ members = [], event = null }) {
       mErr.phone = 'Duplicate mobile number within team.';
     } else {
       seenPhones.add(phone);
+    }
+
+    if (pid) {
+      if (seenParticipantIds.has(pid)) {
+        mErr.participantId = 'Same participant cannot be added twice to the same event.';
+        if (!mErr.name) mErr.name = 'Participant already added to this event.';
+      } else {
+        seenParticipantIds.add(pid);
+      }
+    }
+
+    if (isCombinedTeam) {
+      if (!indProg || isCombinedGroupLabel(indProg)) {
+        mErr.individualProgramme =
+          combinedProgrammes.length > 0
+            ? `Select participant's individual programme (${combinedProgrammes.join(' / ')}).`
+            : "Select participant's individual programme.";
+      }
     }
 
     memberErrors[idx] = mErr;

@@ -5,6 +5,32 @@ export default function AnimatedBackground() {
   const prefersReduced = useReducedMotion();
   const canvasRef = useRef(null);
   const glowRef = useRef(null);
+  const violetShiftRef = useRef(null);
+
+  // Scroll-driven environmental lighting shift (direct opacity transform, zero re-renders)
+  useEffect(() => {
+    if (prefersReduced || typeof window === 'undefined') return undefined;
+    let rafId = null;
+    const updateScrollEnv = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        const docH = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+        const progress = Math.max(0, Math.min(1, window.scrollY / docH));
+        if (violetShiftRef.current) {
+          // Peaks cleanly across mid-page storytelling & lot identity chapters
+          const intensity = Math.sin(progress * Math.PI) * 0.9;
+          violetShiftRef.current.style.opacity = String(intensity.toFixed(3));
+        }
+        rafId = null;
+      });
+    };
+    window.addEventListener('scroll', updateScrollEnv, { passive: true });
+    updateScrollEnv();
+    return () => {
+      window.removeEventListener('scroll', updateScrollEnv);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [prefersReduced]);
 
   // Interactive mouse-follow glow (direct DOM transform, zero React re-renders)
   useEffect(() => {
@@ -55,8 +81,8 @@ export default function AnimatedBackground() {
       vx: (Math.random() - 0.5) * 0.38,
       vy: (Math.random() - 0.5) * 0.38,
       radius: Math.random() * 1.8 + 0.9,
-      color: idx % 3 === 0 ? '217, 70, 239' : '4, 210, 253',
-      alpha: Math.random() * 0.45 + 0.2,
+      color: idx % 4 === 0 ? '245, 158, 11' : idx % 3 === 0 ? '148, 163, 184' : '34, 211, 238',
+      alpha: Math.random() * 0.35 + 0.12,
     }));
 
     let animId;
@@ -115,46 +141,56 @@ export default function AnimatedBackground() {
   }, [prefersReduced]);
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#070E23]">
-      {/* Deep radial vignette */}
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#06070B]">
+      {/* Subtle architectural top light wash */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 0%, rgba(16, 36, 86, 0.52) 0%, rgba(7, 14, 35, 0.94) 55%, #010309 100%)',
+            'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 211, 238, 0.11) 0%, rgba(12, 15, 23, 0.72) 55%, #06070B 100%)',
         }}
       />
 
-      {/* Moving grid overlay */}
+      {/* Precision coordinate dot + line grid */}
       <div
-        className="cyber-grid absolute inset-0 opacity-45"
+        className="cyber-grid absolute inset-0 opacity-60"
         style={{
-          maskImage: 'radial-gradient(ellipse at 50% 35%, black 25%, transparent 80%)',
-          WebkitMaskImage: 'radial-gradient(ellipse at 50% 35%, black 25%, transparent 80%)',
+          maskImage: 'radial-gradient(ellipse at 50% 28%, black 20%, transparent 78%)',
+          WebkitMaskImage: 'radial-gradient(ellipse at 50% 28%, black 20%, transparent 78%)',
         }}
       />
 
-      {/* Ambient glowing orbs matching poster cyan & magenta */}
-      <div className="animate-aurora-slow absolute -left-28 top-16 h-[420px] w-[420px] rounded-full bg-[#04D2FD]/12 blur-[120px]" />
-      <div className="animate-aurora-reverse absolute -right-24 top-1/3 h-[460px] w-[460px] rounded-full bg-[#D946EF]/12 blur-[130px]" />
-      <div className="animate-aurora-slow absolute bottom-0 left-1/3 h-[360px] w-[360px] rounded-full bg-[#FF0030]/[0.07] blur-[120px]" />
+      {/* Scroll-driven violet/indigo atmospheric transition layer */}
+      <div
+        ref={violetShiftRef}
+        className="absolute inset-0 opacity-0 transition-opacity duration-300"
+        style={{
+          background:
+            'radial-gradient(ellipse 75% 55% at 65% 42%, rgba(129, 140, 248, 0.12) 0%, rgba(34, 211, 238, 0.05) 45%, transparent 78%)',
+        }}
+      />
 
-      {/* Interactive desktop cursor glow */}
+      {/* Restrained ambient lighting */}
+      <div className="animate-aurora-slow absolute -left-32 top-12 h-[420px] w-[420px] rounded-full bg-cyan-500/[0.06] blur-[130px]" />
+      <div className="animate-aurora-reverse absolute -right-28 top-1/3 h-[440px] w-[440px] rounded-full bg-indigo-500/[0.06] blur-[140px]" />
+      <div className="animate-aurora-slow absolute bottom-0 left-1/3 h-[340px] w-[340px] rounded-full bg-amber-500/[0.04] blur-[130px]" />
+
+      {/* Interactive desktop cursor spotlight */}
       {!prefersReduced && (
         <div
           ref={glowRef}
-          className="hidden h-[480px] w-[480px] rounded-full opacity-60 transition-opacity duration-300 md:block"
+          className="hidden h-[480px] w-[480px] rounded-full opacity-70 transition-opacity duration-300 md:block"
           style={{
             background:
-              'radial-gradient(circle, rgba(4,210,253,0.12) 0%, rgba(217,70,239,0.06) 35%, transparent 70%)',
+              'radial-gradient(circle, rgba(34,211,238,0.08) 0%, rgba(129,140,248,0.03) 38%, transparent 70%)',
             willChange: 'transform',
           }}
         />
       )}
 
-      {/* Floating data particles canvas */}
+      {/* Subtle constellation canvas */}
       {!prefersReduced && (
-        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full opacity-80" />
+        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full opacity-65" />
       )}
     </div>
   );

@@ -2,7 +2,11 @@ import { lazy, Suspense, useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { MotionConfig, motion } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
+import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AuthProvider } from './hooks/useAuth';
+import { useReducedMotion } from './hooks/useReducedMotion';
 import AnimatedBackground from './components/AnimatedBackground/AnimatedBackground';
 import Loader from './components/Loader/Loader';
 import Navbar from './components/Navbar/Navbar';
@@ -10,6 +14,8 @@ import Footer from './components/Footer/Footer';
 import BrochurePreviewModal from './components/BrochurePreviewModal/BrochurePreviewModal';
 import Home from './pages/Home/Home';
 import Register from './pages/Register/Register';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const EventDetails = lazy(() => import('./pages/EventDetails/EventDetails'));
 const Confirmation = lazy(() => import('./pages/Confirmation/Confirmation'));
@@ -37,19 +43,49 @@ function ScrollToHashOrTop() {
 function RouteFallback() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center pt-28">
-      <Loader2 className="h-8 w-8 animate-spin text-[#04D2FD]" />
+      <Loader2 className="h-8 w-8 animate-spin text-cyan-400" />
     </div>
   );
 }
 
 function AppShell() {
   const location = useLocation();
+  const prefersReduced = useReducedMotion();
   const [brochurePage, setBrochurePage] = useState(null);
   const [loaderFinished, setLoaderFinished] = useState(false);
   const isAdminRoute = location.pathname.startsWith('/admin');
 
+  useEffect(() => {
+    if (isAdminRoute || prefersReduced || typeof window === 'undefined') {
+      return undefined;
+    }
+
+    const lenis = new Lenis({
+      duration: 1.05,
+      smoothWheel: true,
+      touchMultiplier: 1.35,
+    });
+
+    window.__dexusLenis = lenis;
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const tick = (time) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      if (window.__dexusLenis === lenis) {
+        delete window.__dexusLenis;
+      }
+      lenis.destroy();
+    };
+  }, [isAdminRoute, prefersReduced]);
+
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#070E23] text-slate-50">
+    <div className="relative min-h-screen overflow-x-hidden bg-[#06070B] text-slate-100">
       {!isAdminRoute && <Loader onComplete={() => setLoaderFinished(true)} />}
       <AnimatedBackground />
       <ScrollToHashOrTop />
@@ -67,6 +103,7 @@ function AppShell() {
               <Route path="/" element={<Home onOpenBrochure={setBrochurePage} loaderFinished={loaderFinished} />} />
               <Route path="/events/:eventId" element={<EventDetails />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/login" element={<Dashboard />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/confirmation" element={<Confirmation />} />
               <Route path="/confirmation/:registrationId" element={<Confirmation />} />

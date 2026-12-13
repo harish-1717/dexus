@@ -1,11 +1,50 @@
 import { useState } from 'react';
-import { Building2, GraduationCap, Plus, Edit3, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import {
+  Building2,
+  GraduationCap,
+  Plus,
+  Edit3,
+  CheckCircle2,
+  XCircle,
+  Loader2,
+  Power,
+} from 'lucide-react';
 import {
   createCollegeAdmin,
   updateCollegeAdmin,
   createDepartmentAdmin,
   updateDepartmentAdmin,
 } from '../../../services/adminService';
+import {
+  AdminActionGroup,
+  AdminCellText,
+  AdminDataTable,
+  AdminEmptyRow,
+  AdminIconButton,
+  AdminTableContainer,
+  AdminTbody,
+  AdminTd,
+  AdminTh,
+  AdminThead,
+  AdminTr,
+} from './AdminTable';
+
+const COLLEGES_COLUMNS = [
+  { key: 'college', widthClass: 'w-[280px]' },
+  { key: 'code', widthClass: 'w-[115px]' },
+  { key: 'departments', widthClass: 'w-[115px]' },
+  { key: 'registrations', widthClass: 'w-[120px]' },
+  { key: 'status', widthClass: 'w-[110px]' },
+  { key: 'actions', widthClass: 'w-[92px]' },
+];
+
+const DEPARTMENTS_COLUMNS = [
+  { key: 'department', widthClass: 'w-[280px]' },
+  { key: 'college', widthClass: 'w-[250px]' },
+  { key: 'participants', widthClass: 'w-[110px]' },
+  { key: 'status', widthClass: 'w-[110px]' },
+  { key: 'actions', widthClass: 'w-[92px]' },
+];
 
 export function AdminColleges({ colleges, departments, registrations, onRefresh }) {
   const [form, setForm] = useState({ name: '', code: '', location: '', active: true });
@@ -114,48 +153,67 @@ export function AdminColleges({ colleges, departments, registrations, onRefresh 
         </div>
       </form>
 
-      <div className="dexus-glass overflow-hidden rounded-3xl">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs lg:text-sm">
-            <thead className="border-b border-white/10 bg-[#050b1d]/80 font-mono text-[11px] uppercase tracking-wider text-[#9AD8F5]">
-              <tr>
-                <th className="px-4 py-3">College</th>
-                <th className="px-4 py-3">Code</th>
-                <th className="px-4 py-3">Departments</th>
-                <th className="px-4 py-3">Registrations</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {colleges.map((c) => {
+      <AdminTableContainer>
+        <AdminDataTable columns={COLLEGES_COLUMNS} minWidthClass="min-w-[832px]">
+          <AdminThead>
+            <tr>
+              <AdminTh>College</AdminTh>
+              <AdminTh>Code</AdminTh>
+              <AdminTh align="right">Departments</AdminTh>
+              <AdminTh align="right">Registrations</AdminTh>
+              <AdminTh>Status</AdminTh>
+              <AdminTh align="right">Actions</AdminTh>
+            </tr>
+          </AdminThead>
+          <AdminTbody>
+            {colleges.length === 0 ? (
+              <AdminEmptyRow colSpan={6} message="No colleges configured yet." />
+            ) : (
+              colleges.map((c) => {
                 const deptCount = departments.filter((d) => d.collegeId === c.id).length;
                 const regCount = registrations.filter((r) => r.collegeId === c.id).length;
                 return (
-                  <tr key={c.id} className="hover:bg-white/[0.03]">
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-white">{c.name}</div>
-                      {c.location && <div className="text-[11px] text-slate-400">{c.location}</div>}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-[#40F0FF]">{c.code}</td>
-                    <td className="px-4 py-3 text-slate-300">{deptCount}</td>
-                    <td className="px-4 py-3 text-slate-300">{regCount}</td>
-                    <td className="px-4 py-3">
+                  <AdminTr key={c.id}>
+                    <AdminTd>
+                      <AdminCellText
+                        value={c.name}
+                        subValue={c.location || ''}
+                        lines={2}
+                        className="font-semibold text-white"
+                      />
+                    </AdminTd>
+                    <AdminTd>
+                      <AdminCellText
+                        value={c.code}
+                        mono
+                        lines={1}
+                        className="font-semibold text-[#40F0FF]"
+                      />
+                    </AdminTd>
+                    <AdminTd align="right">
+                      <span className="font-mono text-slate-300">{deptCount}</span>
+                    </AdminTd>
+                    <AdminTd align="right">
+                      <span className="font-mono text-slate-300">{regCount}</span>
+                    </AdminTd>
+                    <AdminTd>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                        className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           c.active
                             ? 'bg-emerald-500/20 text-emerald-300'
                             : 'bg-rose-500/20 text-rose-300'
                         }`}
                       >
-                        {c.active ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
+                        {c.active ? <CheckCircle2 className="h-3 w-3 shrink-0" /> : <XCircle className="h-3 w-3 shrink-0" />}
                         {c.active ? 'Active' : 'Inactive'}
                       </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex gap-2">
-                        <button
-                          type="button"
+                    </AdminTd>
+                    <AdminTd align="right">
+                      <AdminActionGroup>
+                        <AdminIconButton
+                          icon={Edit3}
+                          label="Edit College"
+                          variant="neutral"
                           onClick={() => {
                             setEditingId(c.id);
                             setForm({
@@ -165,26 +223,22 @@ export function AdminColleges({ colleges, departments, registrations, onRefresh 
                               active: c.active !== false,
                             });
                           }}
-                          className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-200 hover:border-cyan-400/40"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
+                        />
+                        <AdminIconButton
+                          icon={Power}
+                          label={c.active ? 'Deactivate College' : 'Activate College'}
+                          variant={c.active ? 'rose' : 'cyan'}
                           onClick={() => toggleActive(c)}
-                          className="rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-xs font-semibold text-[#40F0FF]"
-                        >
-                          {c.active ? 'Deactivate' : 'Activate'}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
+                        />
+                      </AdminActionGroup>
+                    </AdminTd>
+                  </AdminTr>
                 );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+              })
+            )}
+          </AdminTbody>
+        </AdminDataTable>
+      </AdminTableContainer>
     </div>
   );
 }
@@ -227,6 +281,8 @@ export function AdminDepartments({ colleges, departments, students, onRefresh })
   const filteredDepts =
     filterCollegeId === 'ALL'
       ? departments
+      : filterCollegeId === 'CUSTOM'
+      ? departments.filter((d) => Boolean(d.isCustom))
       : departments.filter((d) => d.collegeId === filterCollegeId);
 
   return (
@@ -291,14 +347,17 @@ export function AdminDepartments({ colleges, departments, students, onRefresh })
         </div>
       </form>
 
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-slate-400">Showing {filteredDepts.length} departments</span>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="text-xs text-slate-400">
+          Showing {filteredDepts.length} departments ({departments.filter((d) => d.isCustom).length} custom)
+        </span>
         <select
           value={filterCollegeId}
           onChange={(e) => setFilterCollegeId(e.target.value)}
           className="dexus-input max-w-xs py-2 text-xs"
         >
           <option value="ALL">All Colleges</option>
+          <option value="CUSTOM">Student-Created Custom Options</option>
           {colleges.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -307,42 +366,81 @@ export function AdminDepartments({ colleges, departments, students, onRefresh })
         </select>
       </div>
 
-      <div className="dexus-glass overflow-hidden rounded-3xl">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs lg:text-sm">
-            <thead className="border-b border-white/10 bg-[#050b1d]/80 font-mono text-[11px] uppercase tracking-wider text-[#9AD8F5]">
-              <tr>
-                <th className="px-4 py-3">Department</th>
-                <th className="px-4 py-3">College</th>
-                <th className="px-4 py-3">Participants</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {filteredDepts.map((d) => {
+      <AdminTableContainer>
+        <AdminDataTable columns={DEPARTMENTS_COLUMNS} minWidthClass="min-w-[842px]">
+          <AdminThead>
+            <tr>
+              <AdminTh>Department</AdminTh>
+              <AdminTh>College</AdminTh>
+              <AdminTh align="right">Participants</AdminTh>
+              <AdminTh>Status</AdminTh>
+              <AdminTh align="right">Actions</AdminTh>
+            </tr>
+          </AdminThead>
+          <AdminTbody>
+            {filteredDepts.length === 0 ? (
+              <AdminEmptyRow colSpan={5} message="No departments match the current filter." />
+            ) : (
+              filteredDepts.map((d) => {
                 const col = colleges.find((c) => c.id === d.collegeId);
-                const stuCount = students.filter((s) => s.departmentId === d.id).length;
+                const stuCount = students.filter(
+                  (s) =>
+                    s.departmentId === d.id ||
+                    (d.departmentId && s.departmentId === d.departmentId && s.collegeId === d.collegeId)
+                ).length;
                 return (
-                  <tr key={d.id} className="hover:bg-white/[0.03]">
-                    <td className="px-4 py-3 font-semibold text-white">{d.name}</td>
-                    <td className="px-4 py-3 text-slate-300">{col?.name || d.collegeId}</td>
-                    <td className="px-4 py-3 text-slate-300">{stuCount}</td>
-                    <td className="px-4 py-3">
+                  <AdminTr key={d.id}>
+                    <AdminTd>
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
+                        <span
+                          title={d.name || undefined}
+                          className="line-clamp-2 break-words font-semibold text-white"
+                        >
+                          {d.name || '—'}
+                        </span>
+                        {d.isCustom && (
+                          <span className="shrink-0 rounded-full border border-fuchsia-400/35 bg-fuchsia-400/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-fuchsia-200">
+                            Custom
+                          </span>
+                        )}
+                      </div>
+                      {d.isCustom && d.createdBy && (
+                        <p
+                          title={`Added by team UID: ${d.createdBy}`}
+                          className="mt-0.5 truncate font-mono text-[10px] font-normal text-slate-400"
+                        >
+                          Added by team UID: {String(d.createdBy).slice(0, 10)}…
+                        </p>
+                      )}
+                    </AdminTd>
+                    <AdminTd>
+                      <AdminCellText
+                        value={col?.name || d.collegeName || d.collegeId}
+                        lines={2}
+                        className="text-slate-300"
+                      />
+                    </AdminTd>
+                    <AdminTd align="right">
+                      <span className="font-mono text-slate-300">{stuCount}</span>
+                    </AdminTd>
+                    <AdminTd>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                        className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           d.active
                             ? 'bg-emerald-500/20 text-emerald-300'
                             : 'bg-rose-500/20 text-rose-300'
                         }`}
                       >
+                        {d.active ? <CheckCircle2 className="h-3 w-3 shrink-0" /> : <XCircle className="h-3 w-3 shrink-0" />}
                         {d.active ? 'Active' : 'Inactive'}
                       </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex gap-2">
-                        <button
-                          type="button"
+                    </AdminTd>
+                    <AdminTd align="right">
+                      <AdminActionGroup>
+                        <AdminIconButton
+                          icon={Edit3}
+                          label="Edit Department"
+                          variant="neutral"
                           onClick={() => {
                             setEditingId(d.id);
                             setForm({
@@ -351,29 +449,25 @@ export function AdminDepartments({ colleges, departments, students, onRefresh })
                               active: d.active !== false,
                             });
                           }}
-                          className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-200"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
+                        />
+                        <AdminIconButton
+                          icon={Power}
+                          label={d.active ? 'Deactivate Department' : 'Activate Department'}
+                          variant={d.active ? 'rose' : 'cyan'}
                           onClick={async () => {
                             await updateDepartmentAdmin(d.id, { active: !d.active });
                             await onRefresh();
                           }}
-                          className="rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-xs font-semibold text-[#40F0FF]"
-                        >
-                          {d.active ? 'Deactivate' : 'Activate'}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
+                        />
+                      </AdminActionGroup>
+                    </AdminTd>
+                  </AdminTr>
                 );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+              })
+            )}
+          </AdminTbody>
+        </AdminDataTable>
+      </AdminTableContainer>
     </div>
   );
 }

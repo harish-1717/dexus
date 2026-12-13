@@ -6,7 +6,17 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import {
+  doc,
+  getDoc,
+  getDocs,
+  collection,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  writeBatch,
+  serverTimestamp,
+} from 'firebase/firestore';
 
 let testEnv;
 
@@ -14,37 +24,30 @@ function validRegistrationData(userId, overrides = {}) {
   return {
     registrationId: 'DX26-A7K9M2',
     userId,
-    participantName: 'Priya Dharshini',
-    email: 'priya@college.edu',
-    mobile: '9876543210',
-    department: 'Data Science',
-    year: '1st Year PG',
+    userEmail: 'team@anjac.edu',
+    userName: 'Priya Dharshini',
+    collegeId: 'anjac',
     collegeName: 'Ayya Nadar Janaki Ammal College',
-    collegeLocation: 'Sivakasi',
-    collegeContact: 'hod@college.edu',
-    collegeLogoUrl: '',
-    selectedEvents: ['python-clash'],
+    departmentId: 'bsc-cs',
+    departmentName: 'B.Sc CS',
+    eventId: 'python-clash',
+    eventName: 'PYTHON CLASH',
+    members: [
+      {
+        participantId: 'PRT-12345678',
+        name: 'Priya Dharshini',
+        phone: '9876543210',
+        individualProgramme: 'B.Sc CS',
+      },
+    ],
+    participantCount: 1,
+    pricingModel: 'per_person',
+    unitFee: 200,
     registrationFee: 200,
-    paymentStatus: 'Pending',
-    registrationStatus: 'Submitted',
+    totalAmount: 200,
+    paymentStatus: 'pending',
+    registrationStatus: 'pending',
     transactionId: 'UPI435812904412',
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-    ...overrides,
-  };
-}
-
-function validPaymentData(userId, overrides = {}) {
-  return {
-    registrationId: 'DX26-A7K9M2',
-    userId,
-    participantName: 'Priya Dharshini',
-    email: 'priya@college.edu',
-    collegeName: 'Ayya Nadar Janaki Ammal College',
-    amount: 200,
-    currency: 'INR',
-    transactionId: 'UPI435812904412',
-    status: 'Pending',
     verifiedBy: null,
     verifiedAt: null,
     createdAt: serverTimestamp(),
@@ -73,9 +76,11 @@ describe('DEXUS 2K26 Firestore Security Rules', () => {
   it('denies unauthenticated access to private collections while allowing public event reads', async () => {
     const anonDb = testEnv.unauthenticatedContext().firestore();
     await assertSucceeds(getDoc(doc(anonDb, 'events', 'python-clash')));
-    await assertFails(getDoc(doc(anonDb, 'registrations', 'user-1')));
-    await assertFails(getDoc(doc(anonDb, 'payments', 'user-1')));
-    await assertFails(setDoc(doc(anonDb, 'registrations', 'user-1'), validRegistrationData('user-1')));
+    await assertFails(getDoc(doc(anonDb, 'registrations', 'DX26-A7K9M2')));
+    await assertFails(getDoc(doc(anonDb, 'lotAllocations', 'anjac__bsc-cs')));
+    await assertFails(
+      setDoc(doc(anonDb, 'registrations', 'DX26-A7K9M2'), validRegistrationData('user-1'))
+    );
   });
 
   it('prevents role self-escalation on user profile', async () => {
@@ -94,72 +99,126 @@ describe('DEXUS 2K26 Firestore Security Rules', () => {
         role: 'participant',
       })
     );
-    await assertFails(
-      updateDoc(doc(aliceDb, 'users', 'alice'), { role: 'admin' })
-    );
+    await assertFails(updateDoc(doc(aliceDb, 'users', 'alice'), { role: 'admin' }));
   });
 
-  it('allows participant to submit valid Pending registration and blocks forged Verified status or duplicates', async () => {
+  it('blocks direct lotPool exhaustion, teamAccounts squatting, and forged registration fees', async () => {
+    const malloryDb = testEnv.authenticatedContext('mallory').firestore();
+
+    // Direct lotPool write without a matching lotAllocations doc must fail
+    await assertFails(
+      setDoc(doc(malloryDb, 'lotPool', 'phoenix'), {
+        lotId: 'phoenix',
+        status: 'allocated',
+        allocationId: 'fake__dept',
+      })
+    );
+
+    // Direct teamAccounts creation without matching lotAllocations + user binding must fail
+    await assertFails(
+      setDoc(doc(malloryDb, 'teamAccounts', 'anjac__bsc-cs'), {
+        teamKey: 'anjac__bsc-cs',
+        collegeId: 'anjac',
+        departmentId: 'bsc-cs',
+        ownerUid: 'mallory',
+      })
+    );
+
+    // Seed authoritative event and valid allocation for Alice
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'events', 'python-clash'), {
+        id: 'python-clash',
+        name: 'PYTHON CLASH',
+        pricingModel: 'per_person',
+        registrationFee: 200,
+        minMembers: 1,
+        maxMembers: 1,
+        registrationOpen: true,
+      });
+      await setDoc(doc(ctx.firestore(), 'lotAllocations', 'anjac__bsc-cs'), {
+        allocationId: 'anjac__bsc-cs',
+        collegeId: 'anjac',
+        departmentId: 'bsc-cs',
+        lotId: 'phoenix',
+        lotName: 'PHOENIX',
+        dexusSequence: 1,
+        dexusNumber: 'DEXUS-01',
+        allocationStatus: 'allocated',
+      });
+    });
+
     const aliceDb = testEnv.authenticatedContext('alice').firestore();
 
+    // Forged status or fee must fail
     await assertFails(
       setDoc(
-        doc(aliceDb, 'registrations', 'alice'),
-        validRegistrationData('alice', { paymentStatus: 'Verified' })
+        doc(aliceDb, 'registrations', 'DX26-A7K9M2'),
+        validRegistrationData('alice', { paymentStatus: 'verified' })
+      )
+    );
+    await assertFails(
+      setDoc(
+        doc(aliceDb, 'registrations', 'DX26-A7K9M2'),
+        validRegistrationData('alice', { totalAmount: 0, registrationFee: 0 })
       )
     );
 
-    await assertFails(
-      setDoc(
-        doc(aliceDb, 'registrations', 'alice'),
-        validRegistrationData('alice', { registrationFee: 0 })
-      )
-    );
+    // Valid atomic registration batch succeeds
+    const batch = writeBatch(aliceDb);
+    batch.set(doc(aliceDb, 'registrations', 'DX26-A7K9M2'), validRegistrationData('alice'));
+    batch.set(doc(aliceDb, 'teamAccounts', 'anjac__bsc-cs'), {
+      teamKey: 'anjac__bsc-cs',
+      collegeId: 'anjac',
+      departmentId: 'bsc-cs',
+      ownerUid: 'alice',
+    });
+    batch.set(doc(aliceDb, 'users', 'alice'), {
+      uid: 'alice',
+      email: 'team@anjac.edu',
+      role: 'participant',
+      teamKey: 'anjac__bsc-cs',
+      collegeId: 'anjac',
+      departmentId: 'bsc-cs',
+    });
+    await assertSucceeds(batch.commit());
 
-    await assertSucceeds(
-      setDoc(doc(aliceDb, 'registrations', 'alice'), validRegistrationData('alice'))
-    );
-    await assertSucceeds(
-      setDoc(doc(aliceDb, 'payments', 'alice'), validPaymentData('alice'))
-    );
-
     await assertFails(
-      updateDoc(doc(aliceDb, 'registrations', 'alice'), { paymentStatus: 'Verified' })
+      updateDoc(doc(aliceDb, 'registrations', 'DX26-A7K9M2'), { paymentStatus: 'verified' })
     );
-    await assertFails(deleteDoc(doc(aliceDb, 'registrations', 'alice')));
+    await assertFails(deleteDoc(doc(aliceDb, 'registrations', 'DX26-A7K9M2')));
   });
 
-  it('prevents participant from reading another participant record or listing registrations', async () => {
+  it('prevents participant from listing registrations or lotAllocations', async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), 'registrations', 'alice'), validRegistrationData('alice'));
+      await setDoc(doc(ctx.firestore(), 'registrations', 'DX26-A7K9M2'), validRegistrationData('alice'));
+      await setDoc(doc(ctx.firestore(), 'lotAllocations', 'anjac__bsc-cs'), {
+        allocationId: 'anjac__bsc-cs',
+        dexusNumber: 'DEXUS-01',
+      });
     });
 
     const bobDb = testEnv.authenticatedContext('bob').firestore();
-    await assertFails(getDoc(doc(bobDb, 'registrations', 'alice')));
+    await assertFails(getDoc(doc(bobDb, 'registrations', 'DX26-A7K9M2')));
     await assertFails(getDocs(collection(bobDb, 'registrations')));
-
-    const aliceDb = testEnv.authenticatedContext('alice').firestore();
-    await assertSucceeds(getDoc(doc(aliceDb, 'registrations', 'alice')));
+    await assertFails(getDocs(collection(bobDb, 'lotAllocations')));
   });
 
-  it('allows authorized Admin (claim or /admins doc) to list registrations and verify payments', async () => {
+  it('allows authorized Admin to list registrations, list allocations, and verify payments', async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), 'registrations', 'alice'), validRegistrationData('alice'));
-      await setDoc(doc(ctx.firestore(), 'payments', 'alice'), validPaymentData('alice'));
+      await setDoc(doc(ctx.firestore(), 'registrations', 'DX26-A7K9M2'), validRegistrationData('alice'));
+      await setDoc(doc(ctx.firestore(), 'lotAllocations', 'anjac__bsc-cs'), {
+        allocationId: 'anjac__bsc-cs',
+        dexusNumber: 'DEXUS-01',
+      });
     });
 
     const adminDb = testEnv.authenticatedContext('admin-uid', { admin: true }).firestore();
     await assertSucceeds(getDocs(collection(adminDb, 'registrations')));
+    await assertSucceeds(getDocs(collection(adminDb, 'lotAllocations')));
     await assertSucceeds(
-      updateDoc(doc(adminDb, 'registrations', 'alice'), {
-        paymentStatus: 'Verified',
-        registrationStatus: 'Confirmed',
-      })
-    );
-    await assertSucceeds(
-      updateDoc(doc(adminDb, 'payments', 'alice'), {
-        status: 'Verified',
-        verifiedBy: 'admin-uid',
+      updateDoc(doc(adminDb, 'registrations', 'DX26-A7K9M2'), {
+        paymentStatus: 'verified',
+        registrationStatus: 'confirmed',
       })
     );
   });

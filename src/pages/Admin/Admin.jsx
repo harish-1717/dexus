@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShieldCheck,
+  Shield,
   LayoutDashboard,
   Sparkles,
   Ticket,
@@ -23,16 +24,19 @@ import {
   fetchAllStudentsAdmin,
   fetchPaymentSettings,
   seedInitialDataAdmin,
+  fetchGlobalLotOverviewAdmin,
 } from '../../services/adminService';
 import { invalidateEventsCache } from '../../hooks/useEvents';
 import AdminOverview from './components/AdminOverview';
 import AdminEvents from './components/AdminEvents';
 import AdminRegistrations from './components/AdminRegistrations';
+import AdminLotArena from './components/AdminLotArena';
 import { AdminReports, AdminSettings } from './components/AdminReportsSettings';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'registrations', label: 'Registrations', icon: Ticket },
+  { id: 'lots', label: 'Lot Arena', icon: Shield },
   { id: 'events', label: 'Events', icon: Sparkles },
   { id: 'reports', label: 'Reports & Export', icon: FileSpreadsheet },
   { id: 'settings', label: 'Settings', icon: Settings },
@@ -44,7 +48,8 @@ export default function Admin() {
     isAdmin: isFirebaseAdmin,
     authLoading,
     isFirebaseConfigured,
-    signInWithGoogle,
+    signInAdminWithGoogle,
+    completeGoogleRedirectSignIn,
     logout,
   } = useAuth();
 
@@ -65,6 +70,7 @@ export default function Admin() {
   const [students, setStudents] = useState([]);
   const [registrations, setRegistrations] = useState([]);
   const [paymentSettings, setPaymentSettings] = useState(null);
+  const [lotOverview, setLotOverview] = useState(null);
 
   const colleges = useMemo(() => {
     const map = new Map();
@@ -95,16 +101,18 @@ export default function Admin() {
     setDataLoading(true);
     setDataError('');
     try {
-      const [evs, stus, regs, settings] = await Promise.all([
+      const [evs, stus, regs, settings, lots] = await Promise.all([
         fetchEvents(),
         fetchAllStudentsAdmin(),
         getAdminRegistrations(),
         fetchPaymentSettings(),
+        fetchGlobalLotOverviewAdmin().catch(() => null),
       ]);
       setEvents(evs);
       setStudents(stus);
       setRegistrations(regs);
       setPaymentSettings(settings);
+      setLotOverview(lots);
     } catch (err) {
       setDataError(err.message || 'Failed to load admin data from Firestore.');
     } finally {
@@ -132,11 +140,17 @@ export default function Admin() {
     }
   };
 
+  useEffect(() => {
+    completeGoogleRedirectSignIn().catch(() => {
+      // Redirect errors handled on explicit login
+    });
+  }, [completeGoogleRedirectSignIn]);
+
   const handleGoogleLogin = async () => {
     setLoginError('');
     setLoginBusy(true);
     try {
-      await signInWithGoogle();
+      await signInAdminWithGoogle();
     } catch (err) {
       setLoginError(getFriendlyAuthError(err));
     } finally {
@@ -230,7 +244,7 @@ export default function Admin() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1640px] relative z-10 px-4 pb-20 pt-6 sm:px-6 lg:px-10">
+    <div className="relative z-10 mx-auto w-full max-w-[1640px] min-w-0 px-4 pb-20 pt-6 sm:px-6 lg:px-10">
       {/* Header Bar */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -328,7 +342,7 @@ export default function Admin() {
       )}
 
       {/* Full-Width Main Content */}
-      <div className="w-full">
+      <div className="min-w-0 w-full">
           {dataLoading && registrations.length === 0 && events.length === 0 ? (
             <div className="space-y-4">
               <div className="h-32 animate-pulse rounded-3xl bg-white/10" />
@@ -342,6 +356,7 @@ export default function Admin() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.2 }}
+                className="min-w-0 w-full"
               >
                 {activeTab === 'overview' && (
                   <AdminOverview
@@ -357,9 +372,20 @@ export default function Admin() {
                 {activeTab === 'registrations' && (
                   <AdminRegistrations
                     registrations={registrations}
+                    students={students}
+                    lotAllocations={lotOverview?.allocations || []}
                     colleges={colleges}
                     departments={departments}
                     events={events}
+                    adminUid={adminUid}
+                    onRefresh={loadAllAdminData}
+                  />
+                )}
+                {activeTab === 'lots' && (
+                  <AdminLotArena
+                    lotOverview={lotOverview}
+                    registrations={registrations}
+                    students={students}
                     adminUid={adminUid}
                     onRefresh={loadAllAdminData}
                   />
@@ -370,6 +396,7 @@ export default function Admin() {
                 {activeTab === 'reports' && (
                   <AdminReports
                     registrations={registrations}
+                    lotAllocations={lotOverview?.allocations || []}
                     colleges={colleges}
                     departments={departments}
                     events={events}

@@ -1,7 +1,11 @@
+function sanitizeSpreadsheetText(value) {
+  const str = Array.isArray(value) ? value.join(' | ') : String(value ?? '');
+  return /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+}
+
 function escapeCsvCell(value) {
   if (value === null || value === undefined) return '""';
-  const str = Array.isArray(value) ? value.join(' | ') : String(value);
-  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  const safe = sanitizeSpreadsheetText(value);
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
@@ -33,6 +37,7 @@ export function buildReportRows(registrations, reportType = 'overall') {
       'Category',
       'College',
       'Department',
+      'Lot Name',
       'Team Name',
       'Participant Name',
       'Phone',
@@ -51,6 +56,7 @@ export function buildReportRows(registrations, reportType = 'overall') {
           r.eventCategory || '',
           r.collegeName || '',
           r.departmentName || r.department || '',
+          r._resolvedLotName || r.lotName || 'Not Assigned',
           r.teamName || '',
           m.name || '',
           m.phone || '',
@@ -64,13 +70,14 @@ export function buildReportRows(registrations, reportType = 'overall') {
 
   const headers = [
     'Registration ID',
-    'User Name',
-    'User Email',
     'College Name',
     'Department',
+    'Lot Name',
+    'Team Name',
     'Event Name',
     'Category',
-    'Team Name',
+    'User Name',
+    'User Email',
     'Members',
     'Participant Count',
     'Total Amount (INR)',
@@ -82,17 +89,23 @@ export function buildReportRows(registrations, reportType = 'overall') {
 
   const rows = registrations.map((r) => {
     const membersText = Array.isArray(r.members)
-      ? r.members.map((m) => `${m.name} (${m.phone})`).join(' | ')
+      ? r.members
+          .map((m) => {
+            const indProg = m.individualProgramme || m.programme;
+            return `${m.name}${indProg ? ` [${indProg}]` : ''} (${m.phone})`;
+          })
+          .join(' | ')
       : `${r.participantName || ''} (${r.mobile || ''})`;
     return [
       r.registrationId,
-      r.userName || r.participantName || '',
-      r.userEmail || r.email || '',
       r.collegeName || '',
       r.departmentName || r.department || '',
+      r._resolvedLotName || r.lotName || 'Not Assigned',
+      r.teamName || '',
       r.eventName || (Array.isArray(r.selectedEvents) ? r.selectedEvents.join(' | ') : ''),
       r.eventCategory || '',
-      r.teamName || '',
+      r.userName || r.participantName || '',
+      r.userEmail || r.email || '',
       membersText,
       r.participantCount || (Array.isArray(r.members) ? r.members.length : 1),
       r.totalAmount ?? r.registrationFee ?? 0,
@@ -172,7 +185,8 @@ export function exportRegistrationsExcel(registrations, filename = 'dexus-2k26-r
         `<Row>${row
           .map((cell) => {
             const isNum = typeof cell === 'number' && !Number.isNaN(cell);
-            return `<Cell><Data ss:Type="${isNum ? 'Number' : 'String'}">${escapeXml(cell)}</Data></Cell>`;
+            const safeCell = isNum ? cell : sanitizeSpreadsheetText(cell);
+            return `<Cell><Data ss:Type="${isNum ? 'Number' : 'String'}">${escapeXml(safeCell)}</Data></Cell>`;
           })
           .join('')}</Row>`
     )
@@ -194,5 +208,23 @@ export function exportRegistrationsExcel(registrations, filename = 'dexus-2k26-r
 </Workbook>`;
 
   const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  triggerDownload(blob, filename);
+}
+
+export function exportLotAllocationsCsv(allocations = [], filename = 'dexus-2k26-lot-allocations.csv') {
+  const headers = ['DEXUS ID', 'Lot Name', 'College', 'Department', 'Status', 'Assigned At'];
+  const rows = allocations.map((a) => [
+    a.dexusNumber || '',
+    a.lotName || '',
+    a.collegeName || '',
+    a.departmentName || '',
+    a.allocationStatus || 'allocated',
+    a.assignedAtIso || '',
+  ]);
+  const csvContent = [
+    headers.map(escapeCsvCell).join(','),
+    ...rows.map((row) => row.map(escapeCsvCell).join(',')),
+  ].join('\r\n');
+  const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
   triggerDownload(blob, filename);
 }

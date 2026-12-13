@@ -88,7 +88,7 @@ describe('DEXUS 2K26 Validators & Utilities', () => {
     );
   });
 
-  it('validates dynamic team members, duplicate phones, and calculates totals', () => {
+  it('validates dynamic team members, allows identical names, checks duplicate phones & participantIds, and calculates totals', () => {
     const teamEvent = { teamBased: true, minMembers: 2, maxMembers: 3 };
     const dupPhoneErr = validateTeamMembersStep({
       teamName: 'Cyber Squad',
@@ -109,6 +109,25 @@ describe('DEXUS 2K26 Validators & Utilities', () => {
       event: teamEvent,
     });
     expect(validTeam).toEqual({});
+
+    const sameNameValid = validateTeamMembersStep({
+      members: [
+        { participantId: 'PRT-AA11', name: 'Arun', phone: '9876543210' },
+        { participantId: 'PRT-BB22', name: 'Arun', phone: '9876543211' },
+        { participantId: 'PRT-CC33', name: 'Kumar', phone: '9876543212' },
+      ],
+      event: teamEvent,
+    });
+    expect(sameNameValid).toEqual({});
+
+    const samePidErr = validateTeamMembersStep({
+      members: [
+        { participantId: 'PRT-AA11', name: 'Arun', phone: '9876543210' },
+        { participantId: 'PRT-AA11', name: 'Arun', phone: '9876543211' },
+      ],
+      event: teamEvent,
+    });
+    expect(samePidErr.memberErrors[1].participantId).toBeDefined();
 
     expect(
       calculateRegistrationTotal({ pricingModel: 'per_person', unitFee: 150, participantCount: 3 })

@@ -8,7 +8,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],
-          motion: ['framer-motion', 'gsap'],
+          motion: ['framer-motion', 'gsap', 'lenis'],
           firebaseCore: ['firebase/app', 'firebase/auth'],
           firebaseData: ['firebase/firestore', 'firebase/storage'],
         },

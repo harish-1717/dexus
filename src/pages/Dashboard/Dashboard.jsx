@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -19,11 +19,17 @@ import {
   ArrowRight,
   Compass,
   Lock,
+  Info,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useEvents } from '../../hooks/useEvents';
-import { getFriendlyAuthError } from '../../firebase/auth';
+import { fetchAllocationForTeam } from '../../firebase/lotAllocation';
+import { sanitizeIndividualProgramme } from '../../utils/departmentEligibility';
 import { fadeUp, staggerContainer, cardItem } from '../../animations/variants';
+import TeamIdentityCard from '../../components/TeamIdentityCard/TeamIdentityCard';
+import IdentityRevealModal from '../../components/IdentityReveal/IdentityRevealModal';
+import TeamAuthPanel from '../../components/TeamAuthPanel/TeamAuthPanel';
+import LotEmblem from '../../components/LotEmblem/LotEmblem';
 
 function StatusBadge({ type, status }) {
   const s = (status || 'pending').toLowerCase();
@@ -57,16 +63,64 @@ function StatusBadge({ type, status }) {
 export default function Dashboard() {
   const {
     user,
+    teamIdentity,
     authLoading,
     userRegistrations,
-    signInWithGoogle,
+    existingRegistration,
     logout,
   } = useAuth();
   const { events } = useEvents();
 
-  const [loginBusy, setLoginBusy] = useState(false);
-  const [loginError, setLoginError] = useState('');
   const [copiedId, setCopiedId] = useState(null);
+  const [teamAllocation, setTeamAllocation] = useState(null);
+  const [revealOpen, setRevealOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (!user || !existingRegistration) {
+      setTeamAllocation(null);
+      return undefined;
+    }
+    fetchAllocationForTeam({
+      collegeId: existingRegistration.collegeId,
+      collegeName: existingRegistration.collegeName,
+      departmentId: existingRegistration.departmentId,
+      departmentName: existingRegistration.departmentName,
+    })
+      .then((alloc) => {
+        if (!active) return;
+        if (alloc) {
+          setTeamAllocation(alloc);
+        } else if (existingRegistration.lotName) {
+          setTeamAllocation({
+            allocationId: existingRegistration.allocationId || '',
+            collegeId: existingRegistration.collegeId,
+            departmentId: existingRegistration.departmentId,
+            collegeName: existingRegistration.collegeName,
+            departmentName: existingRegistration.departmentName,
+            lotId: existingRegistration.lotId || existingRegistration.lotName.toLowerCase(),
+            lotName: existingRegistration.lotName,
+          });
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        if (existingRegistration.lotName) {
+          setTeamAllocation({
+            allocationId: existingRegistration.allocationId || '',
+            collegeId: existingRegistration.collegeId,
+            departmentId: existingRegistration.departmentId,
+            collegeName: existingRegistration.collegeName,
+            departmentName: existingRegistration.departmentName,
+            lotId: existingRegistration.lotId || existingRegistration.lotName.toLowerCase(),
+            lotName: existingRegistration.lotName,
+          });
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, existingRegistration]);
 
   const activeRegs = (userRegistrations || []).filter(
     (r) => r.registrationStatus !== 'cancelled'
@@ -85,72 +139,29 @@ export default function Dashboard() {
     setTimeout(() => setCopiedId(null), 1800);
   };
 
-  const handleLogin = async () => {
-    setLoginBusy(true);
-    setLoginError('');
-    try {
-      await signInWithGoogle();
-    } catch (err) {
-      setLoginError(getFriendlyAuthError(err));
-    } finally {
-      setLoginBusy(false);
-    }
-  };
-
   if (authLoading) {
     return (
-      <div className="dexus-container relative z-10 space-y-6 pb-20 pt-28 lg:pt-32">
-        <div className="h-28 animate-pulse rounded-3xl bg-white/10" />
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-24 animate-pulse rounded-2xl bg-white/10" />
-          ))}
-        </div>
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="h-64 animate-pulse rounded-3xl bg-white/10" />
-          <div className="h-64 animate-pulse rounded-3xl bg-white/10" />
-        </div>
+      <div className="dexus-container relative z-10 flex min-h-[70vh] flex-col items-center justify-center gap-4 pb-20 pt-28 text-center lg:pt-32">
+        <Loader2 className="h-9 w-9 animate-spin text-[#04D2FD]" />
+        <p className="font-mono text-xs uppercase tracking-[0.22em] text-slate-300">
+          Restoring Team Session...
+        </p>
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="dexus-container relative z-10 pb-20 pt-32">
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          className="mx-auto max-w-lg py-10 text-center"
-        >
-          <motion.div
-            animate={{ y: [0, -6, 0] }}
-            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#04D2FD]/40 bg-[#04D2FD]/10 text-[#04D2FD] shadow-[0_0_30px_rgba(4,210,253,0.25)]"
-          >
-            <Ticket className="h-8 w-8" />
-          </motion.div>
-          <h1 className="mt-5 font-display text-2xl font-black text-white sm:text-3xl">
-            Participant Dashboard
-          </h1>
-          <p className="mt-2 text-sm text-slate-300">
-            Sign in with your Google account to view your DEXUS 2K26 registrations, passes, and payment status.
-          </p>
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={handleLogin}
-            disabled={loginBusy}
-            className="mt-6 inline-flex items-center justify-center gap-3 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-slate-900 shadow-lg transition hover:bg-slate-100 disabled:opacity-60"
-          >
-            {loginBusy && <Loader2 className="h-4 w-4 animate-spin" />}
-            Continue with Google
-          </motion.button>
-          {loginError && (
-            <p className="mt-4 text-xs text-rose-300">{loginError}</p>
-          )}
-        </motion.div>
+      <div className="dexus-container relative z-10 pb-20 pt-28 sm:pt-32">
+        <div className="dexus-glass dexus-animated-border mx-auto max-w-lg rounded-2xl p-5 sm:p-8">
+          <TeamAuthPanel
+            defaultMode="login"
+            stepLabel="Team Portal // Shared Access"
+            registerHeading="Create Team Account"
+            loginHeading="Team Dashboard Sign In"
+            subheading="Sign in with your college-department team's shared email and password to access your passes, payment status, and official Team Name."
+          />
+        </div>
       </div>
     );
   }
@@ -161,61 +172,69 @@ export default function Dashboard() {
       <div className="pointer-events-none fixed left-0 top-24 h-72 w-72 rounded-full bg-[#04D2FD]/10 blur-[120px]" />
       <div className="pointer-events-none fixed bottom-10 right-0 h-80 w-80 rounded-full bg-[#D946EF]/10 blur-[130px]" />
 
-      {/* Open Profile Header */}
+      {/* Open Shared Team Header */}
       <motion.div
         variants={fadeUp}
         initial="hidden"
         animate="visible"
-        className="flex flex-col justify-between gap-5 border-b border-white/10 pb-8 sm:flex-row sm:items-center"
+        className="flex flex-col justify-between gap-5 border-b border-white/[0.08] pb-8 sm:flex-row sm:items-center"
       >
         <div className="flex items-center gap-4">
-          <div className="relative">
-            {user.photoURL ? (
-              <img
-                src={user.photoURL}
-                alt={user.displayName || 'Participant'}
-                referrerPolicy="no-referrer"
-                className="h-14 w-14 rounded-full object-cover ring-2 ring-[#04D2FD] ring-offset-2 ring-offset-[#070E23] sm:h-16 sm:w-16"
-              />
-            ) : (
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#04D2FD]/20 font-display text-xl font-bold text-[#40F0FF] ring-2 ring-[#04D2FD] sm:h-16 sm:w-16">
-                {(user.displayName || user.email || 'U')[0].toUpperCase()}
-              </div>
-            )}
-            <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-[#070E23] bg-emerald-400" />
+          <div className="relative shrink-0">
+            <LotEmblem
+              lot={
+                teamAllocation
+                  ? teamAllocation.lotId || teamAllocation.lotName
+                  : teamIdentity?.lotId || teamIdentity?.lotName || null
+              }
+              size={60}
+              className="h-14 w-14 sm:h-16 sm:w-16"
+            />
+            <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-[#06070B] bg-emerald-400" />
           </div>
           <div className="min-w-0">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-[#40F0FF] sm:text-xs">
-              Participant Portal
-            </span>
-            <h1 className="truncate font-display text-xl font-black text-white sm:text-2xl lg:text-3xl">
-              {user.displayName || 'Participant'}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-300 sm:text-xs">
+                Shared Team Dashboard
+              </span>
+              {teamAllocation?.lotName && (
+                <span className="rounded-full border border-cyan-400/40 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-200">
+                  Team Name: {teamAllocation.lotName}
+                </span>
+              )}
+            </div>
+            <h1 className="break-words font-display text-xl font-bold text-white sm:text-2xl lg:text-3xl">
+              {teamIdentity?.collegeName
+                ? `${teamIdentity.collegeName} — ${teamIdentity.departmentName}`
+                : 'Team Portal'}
             </h1>
-            <p className="truncate text-xs text-slate-400 sm:text-sm">{user.email}</p>
+            <p className="truncate text-xs text-slate-400 sm:text-sm">
+              Shared Account: <span className="font-mono text-slate-200">{user.email}</span>
+            </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           {remainingEvents.length > 0 && (
-            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
               <Link
                 to="/register"
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#04D2FD] via-[#7C3AED] to-[#D946EF] px-5 py-2.5 text-xs font-bold text-white shadow-[0_0_24px_rgba(4,210,253,0.35)] transition hover:brightness-110 sm:text-sm"
+                className="dexus-shimmer-btn inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-[#06070B] transition hover:bg-cyan-50 sm:w-auto sm:text-sm"
               >
-                <Plus className="h-4 w-4" />
-                Add Event ({remainingEvents.length} left)
+                <Plus className="h-4 w-4 shrink-0" />
+                <span>Add Event ({remainingEvents.length} left)</span>
               </Link>
             </motion.div>
           )}
           <motion.button
             type="button"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
             onClick={logout}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-rose-400/40 hover:text-rose-200 sm:text-sm"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-rose-400/40 hover:text-rose-200 sm:w-auto sm:text-sm"
           >
-            <LogOut className="h-4 w-4" />
-            Sign Out
+            <LogOut className="h-4 w-4 shrink-0" />
+            <span>Sign Out</span>
           </motion.button>
         </div>
       </motion.div>
@@ -229,7 +248,7 @@ export default function Dashboard() {
       >
         {[
           {
-            label: 'My Events',
+            label: 'Team Events',
             value: activeRegs.length,
             color: 'text-white',
             accent: 'border-[#04D2FD]/40',
@@ -269,6 +288,76 @@ export default function Dashboard() {
         ))}
       </motion.div>
 
+      {/* Permanent Collectible Team Identity Card */}
+      {teamAllocation && (
+        <div className="mb-10">
+          <TeamIdentityCard
+            allocation={teamAllocation}
+            onReplayReveal={() => setRevealOpen(true)}
+          />
+          <IdentityRevealModal
+            open={revealOpen}
+            allocation={teamAllocation}
+            mode="quick"
+            ctaLabel="Back to Dashboard"
+            onComplete={() => setRevealOpen(false)}
+            onClose={() => setRevealOpen(false)}
+          />
+        </div>
+      )}
+
+      {/* Shared Team Login Credentials Reminder */}
+      <motion.section
+        variants={fadeUp}
+        initial="hidden"
+        animate="visible"
+        aria-label="Shared Team Login Credentials Reminder"
+        className="dexus-glass mb-10 rounded-2xl border border-amber-400/25 bg-gradient-to-br from-[#0B1120]/90 via-[#070B14]/95 to-[#120D1F]/90 p-5 sm:p-6"
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-400/10 text-amber-300">
+            <Info className="h-5 w-5" />
+          </div>
+
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-base font-bold text-white sm:text-lg">
+                Important: Keep Your Team Login Credentials Safe!
+              </h2>
+              {user?.email && (
+                <span className="max-w-full truncate rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1 font-mono text-[11px] font-semibold text-cyan-200">
+                  Team Email: {user.email}
+                </span>
+              )}
+            </div>
+
+            <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+              The registered team email address and password may be required to access other event websites and participate in different DEXUS events. All team members must remember and securely keep these shared login credentials.
+            </p>
+
+            <div className="border-t border-white/[0.08] pt-3">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                Remember:
+              </p>
+              <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                <li className="flex items-start gap-2">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
+                  <span>Team members share the same team login credentials.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
+                  <span>Keep the registered email address and password accessible to all team members.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
+                  <span>Do not lose or forget these credentials, as they may be needed for other event registrations and participation.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </motion.section>
+
       {/* My Registrations Section */}
       <div className="mb-5 flex items-center justify-between">
         <h2 className="font-display text-lg font-bold text-white sm:text-xl lg:text-2xl">
@@ -292,15 +381,15 @@ export default function Dashboard() {
         >
           <Sparkles className="mx-auto h-10 w-10 text-[#04D2FD]" />
           <h3 className="mt-4 font-display text-xl font-bold text-white">
-            No Registrations Yet
+            No Team Registrations Yet
           </h3>
           <p className="mx-auto mt-2 max-w-md text-xs text-slate-300 sm:text-sm">
-            You haven&apos;t registered for any DEXUS 2K26 events yet. Select one or multiple events and get your pass in minutes.
+            Your team hasn&apos;t registered for any DEXUS 2K26 events yet. Select one or multiple events and get your shared team pass in minutes.
           </p>
           <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="mt-6 inline-block">
             <Link
               to="/register"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#04D2FD] via-[#7C3AED] to-[#D946EF] px-7 py-3 text-sm font-bold text-white shadow-glow-cyan"
+              className="dexus-shimmer-btn inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-[#06070B]"
             >
               <Plus className="h-4 w-4" />
               Register Now
@@ -318,8 +407,8 @@ export default function Dashboard() {
             <motion.article
               key={reg.id}
               variants={cardItem}
-              whileHover={{ y: -5 }}
-              className="dexus-glass group flex flex-col justify-between rounded-3xl p-5 transition-shadow hover:shadow-[0_0_32px_rgba(4,210,253,0.18)] sm:p-7"
+              whileHover={{ y: -3 }}
+              className="dexus-glass group flex flex-col justify-between rounded-2xl p-5 transition-colors hover:border-white/25 sm:p-6"
             >
               <div>
                 {/* Top Header */}
@@ -377,6 +466,17 @@ export default function Dashboard() {
                       <span className="font-mono text-xs text-white">{reg.transactionId}</span>
                     </span>
                   </div>
+                  {(teamAllocation?.lotName || reg.lotName) && (
+                    <div className="flex items-center gap-2 sm:col-span-2">
+                      <Ticket className="h-4 w-4 shrink-0 text-cyan-300" />
+                      <span>
+                        Team Name:{' '}
+                        <strong className="font-mono uppercase tracking-wider text-cyan-200">
+                          {teamAllocation?.lotName || reg.lotName}
+                        </strong>
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Open Participants List (No Nested Box) */}
@@ -386,12 +486,22 @@ export default function Dashboard() {
                       Participants
                     </div>
                     <div className="grid gap-1.5 sm:grid-cols-2">
-                      {reg.members.map((m, idx) => (
-                        <div key={idx} className="flex items-center justify-between text-xs text-slate-200 sm:justify-start sm:gap-2">
-                          <span className="font-semibold text-white">{idx + 1}. {m.name}</span>
-                          <span className="font-mono text-slate-400">{m.phone}</span>
-                        </div>
-                      ))}
+                      {reg.members.map((m, idx) => {
+                        const indProg = sanitizeIndividualProgramme(
+                          m.individualProgramme || m.programme || ''
+                        );
+                        return (
+                          <div key={m.participantId || idx} className="flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-200 sm:justify-start sm:gap-2">
+                            <span className="font-semibold text-white">{idx + 1}. {m.name}</span>
+                            {indProg && (
+                              <span className="rounded bg-cyan-400/15 px-1.5 py-0.5 font-mono text-[10px] text-cyan-200">
+                                {indProg}
+                              </span>
+                            )}
+                            <span className="font-mono text-slate-400">{m.phone}</span>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -403,11 +513,21 @@ export default function Dashboard() {
                 )}
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-4 text-xs">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
                   <Lock className="h-3.5 w-3.5" />
                   Registration Locked
                 </span>
+                {reg.registrationId && (
+                  <Link
+                    to={`/confirmation/${reg.registrationId}`}
+                    state={{ registration: reg }}
+                    className="inline-flex items-center gap-1 font-mono font-semibold text-cyan-300 transition hover:text-white"
+                  >
+                    View Pass
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
               </div>
             </motion.article>
           ))}

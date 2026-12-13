@@ -1,5 +1,9 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { exportRegistrationsCsv } from '../src/utils/csvExport';
+import {
+  exportRegistrationsCsv,
+  exportRegistrationsExcel,
+  buildReportRows,
+} from '../src/utils/csvExport';
 
 describe('CSV Export Safety', () => {
   let capturedBlob = null;
@@ -51,5 +55,51 @@ describe('CSV Export Safety', () => {
 
     expect(capturedBlob).toContain(`"'=HYPERLINK(""evil"")"`);
     expect(capturedBlob).toContain(`"python-clash | ai-director"`);
+  });
+
+  it('includes Lot Name right after Department and falls back to Not Assigned', () => {
+    const { headers, rows } = buildReportRows([
+      {
+        registrationId: 'DX26-LOT001',
+        collegeName: 'Mepco College',
+        departmentName: 'MCA',
+        _resolvedLotName: 'PHOENIX',
+        teamName: 'Team Alpha',
+        eventName: 'Python Clash',
+        members: [{ name: 'Arun', phone: '9876543210' }],
+        totalAmount: 200,
+      },
+      {
+        registrationId: 'DX26-NOLOT1',
+        collegeName: 'Test College',
+        departmentName: 'CS',
+        eventName: 'Prompt Wars',
+        members: [{ name: 'Divya', phone: '9876543211' }],
+        totalAmount: 400,
+      },
+    ]);
+
+    const deptIdx = headers.indexOf('Department');
+    expect(deptIdx).toBeGreaterThan(-1);
+    expect(headers[deptIdx + 1]).toBe('Lot Name');
+    expect(rows[0][deptIdx + 1]).toBe('PHOENIX');
+    expect(rows[1][deptIdx + 1]).toBe('Not Assigned');
+  });
+
+  it('neutralizes spreadsheet formula injection in Excel (.xls) XML exports', () => {
+    exportRegistrationsExcel([
+      {
+        registrationId: 'DX26-XLS001',
+        collegeName: '=cmd|"/C calc"!A0',
+        departmentName: '+SUM(A1:A2)',
+        eventName: 'Python Clash',
+        members: [{ name: '@evil', phone: '9876543210' }],
+        totalAmount: 200,
+      },
+    ]);
+
+    expect(capturedBlob).toContain('&apos;=cmd|&quot;/C calc&quot;!A0');
+    expect(capturedBlob).toContain('&apos;+SUM(A1:A2)');
+    expect(capturedBlob).toContain('&apos;@evil');
   });
 });

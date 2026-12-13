@@ -1,25 +1,123 @@
 import { useMemo, useState } from 'react';
-import { Download, FileSpreadsheet, Settings, Save, Loader2, CheckCircle2 } from 'lucide-react';
+import {
+  Download,
+  FileSpreadsheet,
+  FileJson,
+  Settings,
+  Save,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  AlertTriangle,
+  Sparkles,
+} from 'lucide-react';
 import { exportRegistrationsCsv, exportRegistrationsExcel } from '../../../utils/csvExport';
-import { updatePaymentSettingsAdmin } from '../../../services/adminService';
+import {
+  downloadEventParticipantsJson,
+  formatEventExportFilename,
+} from '../../../utils/eventParticipantsExport';
+import {
+  exportEventParticipantsJsonAdmin,
+  updatePaymentSettingsAdmin,
+} from '../../../services/adminService';
 import { invalidateSettingsCache } from '../../../hooks/useEvents';
+import SearchableSelect from '../../../components/common/SearchableSelect';
 
-export function AdminReports({ registrations, colleges, departments, events }) {
+import { buildAllocationKey } from '../../../firebase/lotAllocation';
+
+export function AdminReports({ registrations, lotAllocations = [], colleges, departments, events }) {
   const [reportType, setReportType] = useState('overall');
   const [collegeFilter, setCollegeFilter] = useState('ALL');
   const [deptFilter, setDeptFilter] = useState('ALL');
   const [eventFilter, setEventFilter] = useState('ALL');
   const [paymentFilter, setPaymentFilter] = useState('ALL');
 
-  const filtered = useMemo(() => {
-    return registrations.filter((r) => {
-      if (collegeFilter !== 'ALL' && r.collegeId !== collegeFilter) return false;
-      if (deptFilter !== 'ALL' && r.departmentId !== deptFilter) return false;
-      if (eventFilter !== 'ALL' && r.eventId !== eventFilter) return false;
-      if (paymentFilter !== 'ALL' && (r.paymentStatus || 'pending') !== paymentFilter) return false;
-      return true;
+  // Event-wise Participants JSON Export state
+  const [selectedJsonEventId, setSelectedJsonEventId] = useState('');
+  const [jsonExportBusy, setJsonExportBusy] = useState(false);
+  const [jsonExportError, setJsonExportError] = useState('');
+  const [jsonExportResult, setJsonExportResult] = useState(null);
+
+  const eventSelectOptions = useMemo(
+    () =>
+      (events || []).map((ev) => ({
+        value: ev.id,
+        label: ev.name || ev.id,
+        categoryGroup: ev.teamBased ? 'Team Events' : 'Solo Events',
+      })),
+    [events]
+  );
+
+  const selectedJsonEvent = useMemo(
+    () => (events || []).find((ev) => ev.id === selectedJsonEventId) || null,
+    [events, selectedJsonEventId]
+  );
+
+  const handleExportEventJson = async () => {
+    setJsonExportError('');
+    setJsonExportResult(null);
+
+    if (!selectedJsonEvent) {
+      setJsonExportError('No event selected. Please choose an event from the dropdown.');
+      return;
+    }
+
+    setJsonExportBusy(true);
+    try {
+      const { payload, warnings } = await exportEventParticipantsJsonAdmin({
+        event: selectedJsonEvent,
+      });
+      const filename = formatEventExportFilename(
+        selectedJsonEvent.name,
+        selectedJsonEvent.id
+      );
+      downloadEventParticipantsJson(payload, filename);
+      setJsonExportResult({
+        filename,
+        totalTeams: payload.totalTeams,
+        totalParticipants: payload.totalParticipants,
+        warnings,
+      });
+    } catch (err) {
+      setJsonExportError(
+        err?.message || 'Export failed while retrieving approved event participants.'
+      );
+    } finally {
+      setJsonExportBusy(false);
+    }
+  };
+
+  const lotByKey = useMemo(() => {
+    const map = new Map();
+    lotAllocations.forEach((alloc) => {
+      const key =
+        alloc.allocationId ||
+        buildAllocationKey(alloc.collegeId || alloc.collegeName, alloc.departmentId || alloc.departmentName);
+      if (key) map.set(key, alloc);
     });
-  }, [registrations, collegeFilter, deptFilter, eventFilter, paymentFilter]);
+    return map;
+  }, [lotAllocations]);
+
+  const filtered = useMemo(() => {
+    return registrations
+      .map((r) => {
+        const key =
+          r.allocationId ||
+          buildAllocationKey(r.collegeId || r.collegeName, r.departmentId || r.departmentName || r.department);
+        const liveAlloc = lotByKey.get(key);
+        return {
+          ...r,
+          _resolvedLotName: liveAlloc?.lotName || r.lotName || 'Not Assigned',
+        };
+      })
+      .filter((r) => {
+        if (collegeFilter !== 'ALL' && r.collegeId !== collegeFilter) return false;
+        if (deptFilter !== 'ALL' && r.departmentId !== deptFilter) return false;
+        if (eventFilter !== 'ALL' && r.eventId !== eventFilter) return false;
+        if (paymentFilter !== 'ALL' && (r.paymentStatus || 'pending') !== paymentFilter) return false;
+        return true;
+      });
+  }, [registrations, lotByKey, collegeFilter, deptFilter, eventFilter, paymentFilter]);
 
   const exportMode = reportType === 'participants' || reportType === 'college' || reportType === 'department'
     ? 'participants'
@@ -152,6 +250,116 @@ export function AdminReports({ registrations, colleges, departments, events }) {
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Export Event Participants (JSON) */}
+      <div className="dexus-glass rounded-3xl p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="flex items-center gap-2 font-display text-lg font-bold text-white">
+              <FileJson className="h-5 w-5 shrink-0 text-[#04D2FD]" />
+              <span>Export Event Participants</span>
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-300">
+              Select an event to fetch live approved registrations, authoritative global team allocations, shared team login emails, and deduplicated participant records as JSON.
+            </p>
+          </div>
+          {selectedJsonEvent && (
+            <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 font-mono text-[11px] font-semibold text-cyan-200">
+              {formatEventExportFilename(selectedJsonEvent.name, selectedJsonEvent.id)}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1">
+            <label className="dexus-label" htmlFor="admin-export-event-select">
+              Select Event <span className="text-rose-400">*</span>
+            </label>
+            <SearchableSelect
+              id="admin-export-event-select"
+              value={selectedJsonEventId}
+              selectedLabel={selectedJsonEvent?.name || ''}
+              options={eventSelectOptions}
+              onSelect={(opt) => {
+                setSelectedJsonEventId(opt.value);
+                setJsonExportError('');
+                setJsonExportResult(null);
+              }}
+              placeholder="Select an event to export..."
+              searchPlaceholder="Search events by name..."
+              emptyMessage="No matching events available."
+              icon={Sparkles}
+              disabled={jsonExportBusy}
+            />
+          </div>
+
+          <button
+            type="button"
+            disabled={!selectedJsonEventId || jsonExportBusy}
+            onClick={handleExportEventJson}
+            className="inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] to-[#D946EF] px-5 py-2.5 text-xs font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto sm:px-6 sm:text-sm"
+          >
+            {jsonExportBusy ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Retrieving &amp; Exporting...</span>
+              </>
+            ) : (
+              <>
+                <Download className="h-4 w-4" />
+                <span>Export JSON</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {!selectedJsonEventId && !jsonExportError && !jsonExportResult && (
+          <p className="mt-3 text-xs text-slate-400">
+            Choose an event from the searchable list above to enable JSON export. Only approved/confirmed registrations are included.
+          </p>
+        )}
+
+        {jsonExportError && (
+          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3.5 text-xs text-rose-200">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
+            <span className="min-w-0 break-words leading-relaxed">{jsonExportError}</span>
+          </div>
+        )}
+
+        {jsonExportResult && (
+          <div className="mt-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-3.5 text-xs text-emerald-200">
+              <div className="flex min-w-0 items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" />
+                <span className="min-w-0 break-words">
+                  Downloaded <strong className="font-mono text-white">{jsonExportResult.filename}</strong>
+                </span>
+              </div>
+              <span className="shrink-0 font-mono font-bold text-emerald-300">
+                {jsonExportResult.totalTeams} Team(s) · {jsonExportResult.totalParticipants} Participant(s)
+              </span>
+            </div>
+
+            {Array.isArray(jsonExportResult.warnings) && jsonExportResult.warnings.length > 0 && (
+              <div className="space-y-2 rounded-xl border border-amber-400/40 bg-amber-500/10 p-3.5 text-xs text-amber-100">
+                <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  <span>
+                    Data Integrity Notices ({jsonExportResult.warnings.length} issue{jsonExportResult.warnings.length === 1 ? '' : 's'} detected)
+                  </span>
+                </div>
+                <ul className="list-inside list-disc space-y-1 text-amber-100/90">
+                  {jsonExportResult.warnings.map((w, idx) => (
+                    <li key={idx} className="break-words leading-relaxed">
+                      {w.message}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

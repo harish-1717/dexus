@@ -1,7 +1,7 @@
 import admin from 'firebase-admin';
-import { verifyAdminRequest } from './_firebaseAdmin.js';
+import { verifyAdminRequest, sendApiError } from './_firebaseAdmin.js';
 
-const VALID_REG_STATUSES = ['Submitted', 'Confirmed', 'Waitlisted', 'Payment Rejected', 'Cancelled'];
+const VALID_REG_STATUSES = ['pending', 'confirmed', 'approved', 'rejected', 'cancelled'];
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -11,24 +11,38 @@ export default async function handler(req, res) {
 
   try {
     const { uid, db } = await verifyAdminRequest(req);
-    const { registrationDocId, registrationStatus } = req.body || {};
+    const { registrationDocId, registrationStatus, remarks = '' } = req.body || {};
 
     if (!registrationDocId || typeof registrationDocId !== 'string') {
       return res.status(400).json({ error: 'registrationDocId is required.' });
     }
-    if (!VALID_REG_STATUSES.includes(registrationStatus)) {
+
+    const normalizedStatus = String(registrationStatus || '').trim().toLowerCase();
+    if (!VALID_REG_STATUSES.includes(normalizedStatus)) {
       return res.status(400).json({ error: 'Invalid registrationStatus value.' });
     }
 
-    await db.doc(`registrations/${registrationDocId}`).update({
-      registrationStatus,
+    const safeRemarks = String(remarks ?? '').slice(0, 500);
+    const updateData = {
+      registrationStatus: normalizedStatus,
       updatedBy: uid,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
+      statusHistory: admin.firestore.FieldValue.arrayUnion({
+        action: 'status_update',
+        registrationStatus: normalizedStatus,
+        remarks: safeRemarks,
+        by: uid,
+        at: new Date().toISOString(),
+      }),
+    };
+    if (safeRemarks) {
+      updateData.adminRemarks = safeRemarks;
+    }
 
-    return res.status(200).json({ ok: true, registrationStatus });
+    await db.doc(`registrations/${registrationDocId}`).update(updateData);
+
+    return res.status(200).json({ ok: true, registrationStatus: normalizedStatus });
   } catch (err) {
-    const status = err.statusCode || 500;
-    return res.status(status).json({ error: err.message || 'Internal server error' });
+    return sendApiError(res, err);
   }
 }

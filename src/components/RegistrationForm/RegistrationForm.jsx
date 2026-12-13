@@ -330,6 +330,8 @@ export default function RegistrationForm({ preselectedEventId = null }) {
 
   const hasInitializedEventsRef = useRef(false);
   const lastUserUidRef = useRef(null);
+  const customDeptCardRef = useRef(null);
+  const customDeptInputRef = useRef(null);
 
   // Reset event defaults & load saved team participants when switching accounts
   useEffect(() => {
@@ -1515,6 +1517,13 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                         setShowCustomDeptCreator(true);
                         setCustomDeptError('');
                         setCustomDeptExistingMatch(null);
+                        setTimeout(() => {
+                          customDeptCardRef.current?.scrollIntoView({
+                            block: 'center',
+                            behavior: 'smooth',
+                          });
+                          customDeptInputRef.current?.focus({ preventScroll: true });
+                        }, 80);
                       }}
                     />
 
@@ -1526,11 +1535,12 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                     <AnimatePresence>
                       {!isTeamLocked && showCustomDeptCreator && (
                         <motion.div
+                          ref={customDeptCardRef}
                           initial={{ opacity: 0, y: -6 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -6 }}
                           transition={{ duration: 0.18 }}
-                          className="mt-3 space-y-3 rounded-xl border border-cyan-400/35 bg-[#090D18]/90 p-3.5 sm:p-4"
+                          className="mt-3 scroll-mb-24 space-y-3 rounded-xl border border-cyan-400/35 bg-[#090D18]/90 p-3.5 sm:p-4"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
@@ -1556,8 +1566,17 @@ export default function RegistrationForm({ preselectedEventId = null }) {
 
                           <div className="flex flex-col gap-2.5 sm:flex-row">
                             <input
+                              ref={customDeptInputRef}
                               type="text"
                               value={customDeptInput}
+                              onFocus={() => {
+                                setTimeout(() => {
+                                  customDeptCardRef.current?.scrollIntoView({
+                                    block: 'center',
+                                    behavior: 'smooth',
+                                  });
+                                }, 180);
+                              }}
                               onChange={(e) => {
                                 setCustomDeptInput(e.target.value);
                                 setCustomDeptError('');

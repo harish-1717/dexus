@@ -42,11 +42,11 @@ export default function SearchableSelect({
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [anchorPos, setAnchorPos] = useState({
     top: 0,
-    bottom: 0,
     left: 0,
     width: 280,
     placement: 'bottom',
     maxListHeight: 270,
+    popoverMaxHeight: 380,
   });
 
   const selectedOption = useMemo(
@@ -102,13 +102,32 @@ export default function SearchableSelect({
     const viewportWidth = vv?.width || window.innerWidth || 1024;
     const offsetTop = vv?.offsetTop || 0;
     const offsetLeft = vv?.offsetLeft || 0;
+    const vvBottom = offsetTop + viewportHeight;
 
-    const chromeHeight = footerActionLabel && onFooterAction ? 124 : 66;
-    const spaceBelow = viewportHeight + offsetTop - rect.bottom - 10;
-    const spaceAbove = rect.top - offsetTop - 10;
-    const placement = spaceBelow < 210 && spaceAbove > spaceBelow ? 'top' : 'bottom';
-    const availableSpace = placement === 'bottom' ? spaceBelow : spaceAbove;
-    const maxListHeight = Math.max(150, Math.min(280, Math.floor(availableSpace - chromeHeight)));
+    const chromeHeight = footerActionLabel && onFooterAction ? 128 : 66;
+    const spaceBelow = Math.max(0, vvBottom - rect.bottom - 8);
+    const spaceAbove = Math.max(0, rect.top - offsetTop - 8);
+
+    let placement = 'bottom';
+    let top = Math.max(offsetTop + 8, rect.bottom + 6);
+    let popoverMaxHeight = Math.min(410, Math.floor(spaceBelow));
+
+    if (Math.max(spaceBelow, spaceAbove) < 190) {
+      // Virtual keyboard leaves tight space above and below: clamp cleanly inside visualViewport
+      placement = 'float';
+      top = Math.round(offsetTop + 8);
+      popoverMaxHeight = Math.max(140, Math.floor(viewportHeight - 16));
+    } else if (spaceBelow < 210 && spaceAbove > spaceBelow) {
+      placement = 'top';
+      top = Math.round(rect.top - 6);
+      popoverMaxHeight = Math.min(410, Math.floor(spaceAbove));
+    } else {
+      placement = 'bottom';
+      top = Math.round(Math.max(offsetTop + 8, rect.bottom + 6));
+      popoverMaxHeight = Math.max(140, Math.min(410, Math.floor(vvBottom - top - 8)));
+    }
+
+    const maxListHeight = Math.max(64, Math.min(280, popoverMaxHeight - chromeHeight));
 
     const safeWidth = Math.min(rect.width, Math.max(220, viewportWidth - 16));
     const safeLeft = Math.max(
@@ -117,12 +136,12 @@ export default function SearchableSelect({
     );
 
     setAnchorPos({
-      top: rect.bottom + 6,
-      bottom: window.innerHeight - rect.top + 6,
+      top,
       left: safeLeft,
       width: safeWidth,
       placement,
       maxListHeight,
+      popoverMaxHeight,
     });
   }, [footerActionLabel, onFooterAction]);
 
@@ -178,10 +197,16 @@ export default function SearchableSelect({
         (opt) => opt.value === selectedOption?.value
       );
       setHighlightedIndex(currentIdx >= 0 ? currentIdx : filteredOptions.length > 0 ? 0 : -1);
-      const timer = setTimeout(() => {
-        searchInputRef.current?.focus({ preventScroll: true });
-      }, 25);
-      return () => clearTimeout(timer);
+      const isCoarsePointer =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(pointer: coarse)')?.matches;
+      if (!isCoarsePointer) {
+        const timer = setTimeout(() => {
+          searchInputRef.current?.focus({ preventScroll: true });
+        }, 25);
+        return () => clearTimeout(timer);
+      }
+      return undefined;
     }
     setSearchQuery('');
     setHighlightedIndex(-1);
@@ -327,24 +352,30 @@ export default function SearchableSelect({
   const dropdownMenu = (
     <AnimatePresence>
       {open && !disabled && (
-        <motion.div
+        <div
           ref={popoverRef}
           data-lenis-prevent
           data-lenis-prevent-wheel
           data-lenis-prevent-touch
-          onKeyDown={handleKeyDown}
-          initial={{ opacity: 0, y: anchorPos.placement === 'bottom' ? -6 : 6, scale: 0.99 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: anchorPos.placement === 'bottom' ? -6 : 6, scale: 0.99 }}
-          transition={{ duration: 0.16, ease: 'easeOut' }}
           style={{
             position: 'fixed',
+            top: `${anchorPos.top}px`,
             left: `${anchorPos.left}px`,
             width: `${anchorPos.width}px`,
-            ...(anchorPos.placement === 'bottom'
-              ? { top: `${anchorPos.top}px` }
-              : { bottom: `${anchorPos.bottom}px` }),
+            ...(anchorPos.placement === 'top'
+              ? { transform: 'translateY(-100%)' }
+              : {}),
             zIndex: 90,
+          }}
+        >
+        <motion.div
+          onKeyDown={handleKeyDown}
+          initial={{ opacity: 0, scale: 0.99 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.99 }}
+          transition={{ duration: 0.16, ease: 'easeOut' }}
+          style={{
+            maxHeight: `${anchorPos.popoverMaxHeight}px`,
           }}
           className="flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#090B14] shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-xl"
         >
@@ -393,7 +424,7 @@ export default function SearchableSelect({
               maxHeight: `${anchorPos.maxListHeight}px`,
               WebkitOverflowScrolling: 'touch',
             }}
-            className="touch-pan-y overflow-y-auto overscroll-y-contain p-1.5"
+            className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-contain p-1.5"
           >
             {loading ? (
               <div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-400">
@@ -487,6 +518,7 @@ export default function SearchableSelect({
             </div>
           )}
         </motion.div>
+        </div>
       )}
     </AnimatePresence>
   );

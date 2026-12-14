@@ -171,9 +171,35 @@ function getEmblemPaths(lotId, gradUrl) {
     case 'stormbreakers':
       return (
         <>
-          <rect x="34" y="24" width="52" height="34" rx="5" fill={gradUrl} />
-          <rect x="55" y="58" width="10" height="38" rx="3" fill="#fff" opacity="0.9" />
-          <path d="M24 41 H96" stroke="#fff" strokeWidth="3" strokeDasharray="6 4" />
+          <g transform="rotate(-16 60 60)">
+            {/* Groot-wood organic handle */}
+            <path
+              d="M57 18 C56 38 56 56 55 74 C54 85 52 93 50 100 L59 102 C61 93 62 84 63 72 C64 54 64 38 63 18 Z"
+              fill="#fff"
+              opacity="0.92"
+            />
+            {/* Stormbreaker asymmetrical axe blade (left) + hammer poll (right) */}
+            <path
+              d="M54 28 L31 18 C21 29 21 47 31 58 L54 47 H82 L88 42 V33 L82 28 Z"
+              fill={gradUrl}
+            />
+            <path
+              d="M32 21 C25 30 25 46 32 55"
+              fill="none"
+              stroke="#fff"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M55 29 L64 35 M55 46 L64 41 M80 28 V47"
+              stroke="#06070B"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          </g>
+          {/* Thunder lightning bolts */}
+          <path d="M35 66 L26 78 H33 L28 90 L40 75 H33 Z" fill="#fff" opacity="0.92" />
+          <path d="M85 54 L77 67 H85 L79 81 L93 63 H84 Z" fill={gradUrl} opacity="0.95" />
         </>
       );
     case 'vipers':

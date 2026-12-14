@@ -78,10 +78,17 @@ function getEmblemPaths(lotId, gradUrl) {
     case 'avengers':
       return (
         <>
-          <circle cx="60" cy="60" r="38" fill="none" stroke={gradUrl} strokeWidth="5" />
-          <polygon points="60,20 72,48 100,60 72,72 60,100 48,72 20,60 48,48" fill={gradUrl} opacity="0.92" />
-          <polygon points="60,36 67,53 84,60 67,67 60,84 53,67 36,60 53,53" fill="#06070B" opacity="0.72" />
-          <circle cx="60" cy="60" r="7" fill="#fff" />
+          <circle cx="60" cy="60" r="29" fill="none" stroke={gradUrl} strokeWidth="5.5" />
+          {/* Cutout halo so the Avengers A cleanly breaks across the ring */}
+          <g fill="#06070B" stroke="#06070B" strokeWidth="5" strokeLinejoin="round">
+            <path d="M32 96 L62 17 H77 V51 L66 43 V35 L43 96 Z" />
+            <path d="M66 80 L77 72 V91 H66 Z" />
+            <path d="M51 58 H71 V51 L86 62 L71 73 V66 H48 Z" />
+          </g>
+          {/* Iconic Avengers A letterform + horizontal arrow crossbar */}
+          <path d="M32 96 L62 17 H77 V51 L66 43 V35 L43 96 Z" fill={gradUrl} />
+          <path d="M66 80 L77 72 V91 H66 Z" fill={gradUrl} />
+          <path d="M51 58 H71 V51 L86 62 L71 73 V66 H48 Z" fill="#fff" />
         </>
       );
     case 'hurricanes':

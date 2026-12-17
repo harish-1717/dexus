@@ -20,6 +20,7 @@ import {
   Compass,
   Lock,
   Info,
+  Pencil,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useEvents } from '../../hooks/useEvents';
@@ -30,6 +31,7 @@ import TeamIdentityCard from '../../components/TeamIdentityCard/TeamIdentityCard
 import IdentityRevealModal from '../../components/IdentityReveal/IdentityRevealModal';
 import TeamAuthPanel from '../../components/TeamAuthPanel/TeamAuthPanel';
 import LotEmblem from '../../components/LotEmblem/LotEmblem';
+import EditParticipantsModal from '../../components/EditParticipantsModal/EditParticipantsModal';
 
 function StatusBadge({ type, status }) {
   const s = (status || 'pending').toLowerCase();
@@ -67,18 +69,34 @@ export default function Dashboard() {
     authLoading,
     userRegistrations,
     existingRegistration,
+    refreshRegistrations,
     logout,
   } = useAuth();
   const { events } = useEvents();
 
   const [copiedId, setCopiedId] = useState(null);
   const [teamAllocation, setTeamAllocation] = useState(null);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editSuccessBanner, setEditSuccessBanner] = useState(false);
   const [revealOpen, setRevealOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
     if (!user || !existingRegistration) {
       setTeamAllocation(null);
+      return undefined;
+    }
+    if (existingRegistration.lotName) {
+      setTeamAllocation({
+        allocationId: existingRegistration.allocationId || '',
+        collegeId: existingRegistration.collegeId,
+        departmentId: existingRegistration.departmentId,
+        collegeName: existingRegistration.collegeName,
+        departmentName: existingRegistration.departmentName,
+        lotId: existingRegistration.lotId || existingRegistration.lotName.toLowerCase(),
+        lotName: existingRegistration.lotName,
+        dexusNumber: existingRegistration.dexusNumber || '',
+      });
       return undefined;
     }
     fetchAllocationForTeam({
@@ -215,6 +233,21 @@ export default function Dashboard() {
         </div>
 
         <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          {activeRegs.length > 0 && (
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => {
+                setEditSuccessBanner(false);
+                setEditModalOpen(true);
+              }}
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-400/10 px-4 py-2.5 text-xs font-semibold text-[#40F0FF] transition hover:border-cyan-300/60 hover:bg-cyan-400/20 sm:w-auto sm:text-sm"
+            >
+              <Pencil className="h-4 w-4 shrink-0" />
+              <span>Edit Participant Names</span>
+            </motion.button>
+          )}
           {remainingEvents.length > 0 && (
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
               <Link
@@ -589,6 +622,41 @@ export default function Dashboard() {
           </div>
         </motion.div>
       )}
+
+      {editSuccessBanner && (
+        <div
+          role="status"
+          className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-emerald-400/35 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200 sm:text-sm"
+        >
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" />
+            <span>
+              Participant names updated. Your allocated lot name, college, department, and event registrations remain unchanged.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setEditSuccessBanner(false)}
+            className="shrink-0 text-xs font-semibold text-emerald-300 hover:text-white"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      <EditParticipantsModal
+        isOpen={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        userId={user?.uid}
+        teamIdentity={teamIdentity}
+        registrations={userRegistrations}
+        onSaved={async () => {
+          if (typeof refreshRegistrations === 'function' && user?.uid) {
+            await refreshRegistrations(user.uid);
+          }
+          setEditSuccessBanner(true);
+        }}
+      />
     </div>
   );
 }

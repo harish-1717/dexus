@@ -18,6 +18,8 @@ import {
   fetchPaymentSettings,
   updatePaymentSettingsAdmin,
   seedInitialDataAdmin,
+  fetchEventResultSummariesAdmin,
+  fetchEventResultsAdmin,
 } from '../firebase/firestore';
 import {
   initializeLotPoolAdmin,
@@ -25,7 +27,7 @@ import {
   manualAllocateLotAdmin,
   reassignLotAdmin,
 } from '../firebase/lotAllocation';
-import { auth } from '../firebase/firebase';
+import { app, auth } from '../firebase/firebase';
 import { checkIsAdmin } from '../firebase/auth';
 import { buildEventParticipantsExport } from '../utils/eventParticipantsExport';
 
@@ -121,6 +123,84 @@ export async function exportEventParticipantsJsonAdmin({ event }) {
     event,
     ...sourceData,
   });
+}
+
+/**
+ * Fetches both `event result summaries` and `event results` once in parallel
+ * for the Admin Results & Rankings dashboard (read-only).
+ */
+export async function fetchResultsDashboardDataAdmin() {
+  const currentUser = auth?.currentUser;
+  if (!currentUser) {
+    throw new Error('Administrator sign-in is required to view event results.');
+  }
+  const authorized = await checkIsAdmin(currentUser);
+  if (!authorized) {
+    throw new Error('Unauthorized: only approved DEXUS administrators may view results.');
+  }
+
+  const [summariesSettled, resultsSettled] = await Promise.allSettled([
+    fetchEventResultSummariesAdmin(),
+    fetchEventResultsAdmin(),
+  ]);
+
+  const errors = [];
+  const summaries = summariesSettled.status === 'fulfilled' ? summariesSettled.value : [];
+  if (summariesSettled.status === 'rejected') {
+    errors.push(`event result summaries: ${summariesSettled.reason?.message || 'Read failed'}`);
+  }
+
+  const results = resultsSettled.status === 'fulfilled' ? resultsSettled.value : [];
+  if (resultsSettled.status === 'rejected') {
+    errors.push(`event results: ${resultsSettled.reason?.message || 'Read failed'}`);
+  }
+
+  if (errors.length === 2) {
+    throw new Error(errors.join(' | '));
+  }
+
+  if (import.meta.env.DEV) {
+    const sanitizeSample = (doc) => {
+      if (!doc || typeof doc !== 'object') return doc;
+      const clone = { ...doc };
+      if (Array.isArray(clone.members)) {
+        clone.members = clone.members.map((m, idx) => ({
+          name: m?.name ? `[Member ${idx + 1}]` : '',
+          individualProgramme: m?.individualProgramme || m?.programme || '',
+        }));
+      }
+      if (clone.registration && typeof clone.registration === 'object') {
+        clone.registration = {
+          ...clone.registration,
+          email: clone.registration.email ? '[REDACTED]' : undefined,
+          phone: clone.registration.phone ? '[REDACTED]' : undefined,
+        };
+      }
+      return clone;
+    };
+
+    console.group('[DEXUS Results Diagnostic] Firestore Fetch');
+    console.log('Connected Firebase projectId:', app?.options?.projectId || 'unknown');
+    console.log('Collections read:', ['event result summaries', 'event results']);
+    console.log('event result summaries count:', summaries.length, 'IDs:', summaries.map((d) => d.id));
+    if (summaries[0]) {
+      console.log('Summary field names:', Object.keys(summaries[0]));
+      console.log('Sample summary:', sanitizeSample(summaries[0]));
+    }
+    console.log('event results count:', results.length, 'IDs:', results.map((d) => d.id));
+    if (results[0]) {
+      console.log('Result field names:', Object.keys(results[0]));
+      console.log('Sample result (redacted):', sanitizeSample(results[0]));
+    }
+    console.groupEnd();
+  }
+
+  return {
+    summaries,
+    results,
+    warning: errors.length > 0 ? errors.join(' | ') : '',
+    fetchedAt: new Date().toISOString(),
+  };
 }
 
 export {

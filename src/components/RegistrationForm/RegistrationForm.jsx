@@ -1056,20 +1056,20 @@ export default function RegistrationForm({ preselectedEventId = null }) {
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-          className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/20 text-emerald-300 shadow-[0_0_30px_rgba(16,185,129,0.3)]"
+          className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shadow-[0_0_30px_rgba(16,185,129,0.3)]"
         >
           <CheckCircle2 className="h-9 w-9" />
         </motion.div>
 
-        <h2 className="mt-5 font-display text-2xl font-black text-white sm:text-3xl">
+        <h2 className="mt-5 font-display text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">
           {completedRegistrations.length} Event Registration{completedRegistrations.length > 1 ? 's' : ''} Submitted!
         </h2>
-        <p className="mt-2 text-sm text-slate-300">
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
           Recorded under Transaction ID{' '}
-          <span className="font-mono font-bold text-cyan-300">
+          <span className="font-mono font-bold text-cyan-700 dark:text-cyan-300">
             {completedRegistrations[0]?.transactionId}
           </span>
-          . Payment status is <strong className="text-amber-300">Pending</strong> until verified by an organizer.
+          . Payment status is <strong className="text-amber-800 dark:text-amber-300">Pending</strong> until verified by an organizer.
         </p>
 
         {allocatedIdentity && (
@@ -1100,20 +1100,20 @@ export default function RegistrationForm({ preselectedEventId = null }) {
           {completedRegistrations.map((reg) => (
             <div
               key={reg.registrationId}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-400/25 bg-[#070E23]/80 p-4"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-400/25 bg-white/95 dark:bg-[#070E23]/80 p-4"
             >
               <div>
-                <span className="font-mono text-xs font-bold text-[#40F0FF]">
+                <span className="font-mono text-xs font-bold text-cyan-700 dark:text-[#40F0FF]">
                   {reg.registrationId}
                 </span>
-                <div className="font-display text-base font-bold text-white">
+                <div className="font-display text-base font-bold text-slate-900 dark:text-white">
                   {reg.eventName}
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-500 dark:text-slate-400">
                   {reg.participantCount} participant(s) · ₹{reg.totalAmount}
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                 <Lock className="h-3 w-3" />
                 Team Locked
               </span>
@@ -1122,14 +1122,14 @@ export default function RegistrationForm({ preselectedEventId = null }) {
         </div>
 
         <div className="mt-4 flex items-center justify-between rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-5 py-3 text-sm">
-          <span className="font-semibold text-emerald-200">Total Amount Submitted</span>
-          <span className="font-display text-xl font-black text-emerald-300">₹{batchTotal}</span>
+          <span className="font-semibold text-emerald-700 dark:text-emerald-200">Total Amount Submitted</span>
+          <span className="font-display text-xl font-black text-emerald-700 dark:text-emerald-300">₹{batchTotal}</span>
         </div>
 
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
           <Link
             to="/dashboard"
-            className="dexus-shimmer-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#06070B] transition hover:bg-cyan-50 sm:w-auto"
+            className="dexus-shimmer-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0B1220] px-6 py-3 text-sm font-bold text-white dark:bg-white dark:text-[#06070B] transition hover:bg-cyan-50 sm:w-auto"
           >
             <LayoutDashboard className="h-4 w-4 shrink-0" />
             <span>My Pass Dashboard</span>
@@ -1140,9 +1140,9 @@ export default function RegistrationForm({ preselectedEventId = null }) {
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={handleRegisterRemaining}
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-white/30 hover:text-white sm:w-auto"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/[0.04] px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 transition hover:border-white/30 hover:text-slate-950 dark:hover:text-white sm:w-auto"
             >
-              <Plus className="h-4 w-4 shrink-0 text-cyan-300" />
+              <Plus className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-300" />
               <span>Add More Events ({remainingOpenEvents.length} left)</span>
             </motion.button>
           )}
@@ -1155,8 +1155,8 @@ export default function RegistrationForm({ preselectedEventId = null }) {
   if (globalAuthLoading) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center justify-center gap-3 py-14 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-cyan-300" />
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">
+        <Loader2 className="h-8 w-8 animate-spin text-cyan-700 dark:text-cyan-300" />
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
           Checking Team Session...
         </p>
       </div>
@@ -1201,28 +1201,28 @@ export default function RegistrationForm({ preselectedEventId = null }) {
             />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="truncate font-display text-sm font-bold text-white sm:text-base">
+                <span className="truncate font-display text-sm font-bold text-slate-900 dark:text-white sm:text-base">
                   {teamIdentity?.collegeName
                     ? `${teamIdentity.collegeName} · ${teamIdentity.departmentName}`
                     : 'Shared Team Account'}
                 </span>
                 {teamIdentity?.lotName && (
-                  <span className="rounded-full border border-cyan-400/35 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-200">
+                  <span className="rounded-full border border-cyan-400/35 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-200">
                     Team Name: {teamIdentity.lotName}
                   </span>
                 )}
-                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-300">
+                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
                   Team Signed In
                 </span>
               </div>
-              <p className="truncate font-mono text-[11px] text-slate-300 sm:text-xs">{user.email}</p>
+              <p className="truncate font-mono text-[11px] text-slate-600 dark:text-slate-300 sm:text-xs">{user.email}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={logout}
-            className="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:border-rose-400/40 hover:text-rose-200 sm:w-auto"
+            className="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 transition hover:border-rose-400/40 hover:text-rose-200 sm:w-auto"
           >
             <LogOut className="h-3.5 w-3.5" />
             Switch Team Account
@@ -1232,16 +1232,16 @@ export default function RegistrationForm({ preselectedEventId = null }) {
         {!hasRegisteredAllEvents && userRegistrations.length > 0 && (
           <div className="flex flex-col gap-3 rounded-xl border border-cyan-400/25 bg-cyan-400/[0.07] p-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <p className="font-display text-sm font-bold text-white">
+              <p className="font-display text-sm font-bold text-slate-900 dark:text-white">
                 Your team has {userRegistrations.length} existing registration{userRegistrations.length > 1 ? 's' : ''}
               </p>
-              <p className="mt-0.5 text-xs text-slate-300">
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
                 {remainingOpenEvents.length} more event(s) available to add for this team.
               </p>
             </div>
             <Link
               to="/dashboard"
-              className="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-cyan-400/40 bg-[#06070B] px-4 py-2 text-xs font-bold text-cyan-300 transition hover:bg-cyan-400/15 sm:w-auto"
+              className="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-cyan-400/40 bg-[#06070B] px-4 py-2 text-xs font-bold text-cyan-700 dark:text-cyan-300 transition hover:bg-cyan-400/15 sm:w-auto"
             >
               <LayoutDashboard className="h-4 w-4" />
               Team Dashboard
@@ -1255,29 +1255,29 @@ export default function RegistrationForm({ preselectedEventId = null }) {
           variants={scaleReveal}
           initial="hidden"
           animate="visible"
-          className="space-y-6 rounded-2xl border border-cyan-400/30 bg-[#070E23]/80 p-5 text-center sm:p-8 lg:p-10"
+          className="space-y-6 rounded-2xl border border-cyan-400/30 bg-white/95 dark:bg-[#070E23]/80 p-5 text-center sm:p-8 lg:p-10"
         >
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 text-emerald-300 shadow-[0_0_30px_rgba(16,185,129,0.25)]">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shadow-[0_0_30px_rgba(16,185,129,0.25)]">
             <CheckCircle2 className="h-9 w-9" />
           </div>
 
           <div className="mx-auto max-w-xl space-y-2.5">
-            <h3 className="font-display text-2xl font-black text-white sm:text-3xl">
+            <h3 className="font-display text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">
               You&apos;re in for every event!
             </h3>
-            <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
               Your team is registered for all events. You can provide the required participant details when managing each individual event.
             </p>
           </div>
 
           {/* Registered Events Summary */}
-          <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-[#06070B]/80 p-4 text-left sm:p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+          <div className="mx-auto max-w-2xl rounded-2xl border border-slate-300/80 dark:border-white/10 bg-slate-50/95 dark:bg-[#06070B]/80 p-4 text-left sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/[0.08] dark:border-white/[0.08] pb-2.5">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
                 Registered Events Summary ({activeRegsList.length})
               </span>
               {teamIdentity?.lotName && (
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                   Team Name: {teamIdentity.lotName}
                 </span>
               )}
@@ -1286,12 +1286,12 @@ export default function RegistrationForm({ preselectedEventId = null }) {
               {activeRegsList.map((reg) => (
                 <div
                   key={reg.registrationId}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-900/[0.08] dark:border-white/[0.08] bg-slate-100/80 dark:bg-white/[0.03] px-3 py-2 text-xs"
                 >
-                  <span className="min-w-0 truncate font-semibold text-white">
+                  <span className="min-w-0 truncate font-semibold text-slate-900 dark:text-white">
                     {reg.eventName}
                   </span>
-                  <span className="shrink-0 font-mono text-[11px] text-cyan-300">
+                  <span className="shrink-0 font-mono text-[11px] text-cyan-700 dark:text-cyan-300">
                     {reg.participantCount || reg.members?.length || 1}p
                   </span>
                 </div>
@@ -1302,7 +1302,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
           <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row">
             <Link
               to="/dashboard"
-              className="dexus-shimmer-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-[#06070B] transition hover:bg-cyan-50"
+              className="dexus-shimmer-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#0B1220] px-7 py-3 text-sm font-bold text-white dark:bg-white dark:text-[#06070B] transition hover:bg-cyan-50"
             >
               <LayoutDashboard className="h-4 w-4 shrink-0" />
               <span>Open My Pass Dashboard</span>
@@ -1313,17 +1313,17 @@ export default function RegistrationForm({ preselectedEventId = null }) {
         <>
 
       {/* Responsive Mobile-First Step Progress Header */}
-      <div className="mb-7 rounded-2xl border border-white/[0.08] bg-[#06070B]/70 p-4 sm:mb-8 sm:p-5">
+      <div className="mb-7 rounded-2xl border border-slate-900/[0.08] dark:border-white/[0.08] bg-slate-50/95 dark:bg-[#06070B]/70 p-4 sm:mb-8 sm:p-5">
         <div className="mb-3 flex items-center justify-between gap-2 text-xs sm:text-sm">
-          <span className="min-w-0 truncate font-mono font-semibold uppercase tracking-[0.06em] text-cyan-300 sm:tracking-[0.12em]">
+          <span className="min-w-0 truncate font-mono font-semibold uppercase tracking-[0.06em] text-cyan-700 dark:text-cyan-300 sm:tracking-[0.12em]">
             Step {step + 1} of {STEPS.length} — {STEPS[step].title}
           </span>
-          <span className="shrink-0 font-mono tabular-nums text-slate-400">
+          <span className="shrink-0 font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {Math.round(((step + 1) / STEPS.length) * 100)}%
           </span>
         </div>
 
-        <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
+        <div className="h-1 w-full overflow-hidden rounded-full bg-slate-200/75 dark:bg-white/10">
           <motion.div
             className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-indigo-400"
             initial={false}
@@ -1346,13 +1346,13 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                 onClick={() => canClick && goToStep(s.id)}
                 className={`relative flex min-h-[42px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-semibold transition sm:flex-1 sm:flex-row sm:gap-2 sm:px-3 sm:text-xs ${
                   active
-                    ? 'border border-cyan-400/40 bg-cyan-400/10 text-white'
+                    ? 'border border-cyan-400/40 bg-cyan-400/10 text-slate-900 dark:text-white'
                     : completed
-                    ? 'border border-emerald-400/25 bg-emerald-500/10 text-emerald-300 hover:border-emerald-400/50'
-                    : 'border border-white/[0.06] bg-white/[0.02] text-slate-400'
+                    ? 'border border-emerald-400/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:border-emerald-400/50'
+                    : 'border border-slate-900/[0.08] dark:border-white/[0.06] bg-slate-100/80 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400'
                 }`}
               >
-                <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-cyan-300' : ''}`} />
+                <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-cyan-700 dark:text-cyan-300' : ''}`} />
                 <span className="truncate">{s.short}</span>
               </button>
             );
@@ -1376,27 +1376,27 @@ export default function RegistrationForm({ preselectedEventId = null }) {
             {step === 0 && (
               <div className="space-y-6 py-1">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-white sm:text-2xl">
+                  <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white sm:text-2xl">
                     College &amp; Department Details
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
                     {isTeamLocked ? (
                       <>
-                        Your shared team account (<span className="break-all font-mono text-cyan-300">{user.email}</span>) is bound to{' '}
-                        <strong className="text-white">{teamIdentity.collegeName}</strong> ({teamIdentity.departmentName}).
+                        Your shared team account (<span className="break-all font-mono text-cyan-700 dark:text-cyan-300">{user.email}</span>) is bound to{' '}
+                        <strong className="text-slate-900 dark:text-white">{teamIdentity.collegeName}</strong> ({teamIdentity.departmentName}).
                       </>
                     ) : (
                       <>
-                        Enter your institution and department. Your team email (<span className="break-all font-mono text-cyan-300">{user.email}</span>) will be bound to this college-department team.
+                        Enter your institution and department. Your team email (<span className="break-all font-mono text-cyan-700 dark:text-cyan-300">{user.email}</span>) will be bound to this college-department team.
                       </>
                     )}
                   </p>
                 </div>
 
                 {/* College Selection Group */}
-                <div className="space-y-4 rounded-2xl border border-white/[0.09] bg-[#06070B]/70 p-4 sm:p-5">
-                  <div className="border-b border-white/[0.07] pb-2.5">
-                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                <div className="space-y-4 rounded-2xl border border-slate-900/[0.08] dark:border-white/[0.09] bg-slate-50/95 dark:bg-[#06070B]/70 p-4 sm:p-5">
+                  <div className="border-b border-slate-900/[0.08] dark:border-white/[0.07] pb-2.5">
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
                       College Selection
                     </span>
                   </div>
@@ -1407,7 +1407,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                         College / Institution Name <span className="text-rose-400">*</span>
                       </label>
                       <div className="relative">
-                        <Building2 className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <Building2 className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                         <input
                           id="college-name-input"
                           type="text"
@@ -1439,7 +1439,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                       </div>
 
                       {collegeSuggestions.length > 0 && (
-                        <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-40 max-h-56 overflow-y-auto rounded-xl border border-white/15 bg-[#090B14] p-1.5 shadow-2xl">
+                        <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-40 max-h-56 overflow-y-auto rounded-xl border border-slate-300/80 dark:border-white/15 bg-[#090B14] p-1.5 shadow-2xl">
                           {collegeSuggestions.map((college) => (
                             <button
                               key={college.id}
@@ -1448,13 +1448,13 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                 e.preventDefault();
                                 handleSelectCollegeSuggestion(college);
                               }}
-                              className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-cyan-400/15 hover:text-white sm:text-sm"
+                              className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-700 dark:text-slate-200 transition hover:bg-cyan-400/15 hover:text-slate-950 dark:hover:text-white sm:text-sm"
                             >
                               <span className="min-w-0 flex-1 break-words font-medium">
                                 {college.name}
                               </span>
                               {college.location && (
-                                <span className="shrink-0 text-[11px] text-slate-400">
+                                <span className="shrink-0 text-[11px] text-slate-500 dark:text-slate-400">
                                   {college.location}
                                 </span>
                               )}
@@ -1464,7 +1464,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                       )}
 
                       {errors.college && (
-                        <p className="mt-1.5 text-xs font-medium text-rose-300">{errors.college}</p>
+                        <p className="mt-1.5 text-xs font-medium text-rose-700 dark:text-rose-300">{errors.college}</p>
                       )}
                     </div>
 
@@ -1473,7 +1473,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                         City / Location (Optional)
                       </label>
                       <div className="relative">
-                        <MapPin className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <MapPin className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                         <input
                           id="college-location-input"
                           type="text"
@@ -1488,13 +1488,13 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                 </div>
 
                 {/* Department Selection Group */}
-                <div className="space-y-4 rounded-2xl border border-white/[0.09] bg-[#06070B]/70 p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-2.5">
-                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-indigo-300">
+                <div className="space-y-4 rounded-2xl border border-slate-900/[0.08] dark:border-white/[0.09] bg-slate-50/95 dark:bg-[#06070B]/70 p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/[0.08] dark:border-white/[0.07] pb-2.5">
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                       Department / Programme Selection
                     </span>
                     {!isTeamLocked && collegeDepartments.length > 0 && (
-                      <span className="font-mono text-[10px] text-slate-400">
+                      <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
                         {collegeDepartments.length} college record{collegeDepartments.length === 1 ? '' : 's'} loaded
                       </span>
                     )}
@@ -1536,7 +1536,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                     />
 
                     {errors.department && (
-                      <p className="mt-1.5 text-xs font-medium text-rose-300">{errors.department}</p>
+                      <p className="mt-1.5 text-xs font-medium text-rose-700 dark:text-rose-300">{errors.department}</p>
                     )}
 
                     {/* Inline Creator for "Other – Create New Department / Combination" */}
@@ -1548,15 +1548,15 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -6 }}
                           transition={{ duration: 0.18 }}
-                          className="mt-3 scroll-mb-24 space-y-3 rounded-xl border border-cyan-400/35 bg-[#090D18]/90 p-3.5 sm:p-4"
+                          className="mt-3 scroll-mb-24 space-y-3 rounded-xl border border-cyan-400/35 bg-white/95 dark:bg-[#090D18]/90 p-3.5 sm:p-4"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
+                              <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
                                 Add New Department / Combination
                               </h4>
-                              <p className="mt-0.5 text-xs leading-relaxed text-slate-300">
-                                Saved permanently for <strong className="text-white">{collegeName.trim() || 'your college'}</strong> so teammates and future logins can select it cleanly.
+                              <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                                Saved permanently for <strong className="text-slate-900 dark:text-white">{collegeName.trim() || 'your college'}</strong> so teammates and future logins can select it cleanly.
                               </p>
                             </div>
                             <button
@@ -1566,7 +1566,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                 setCustomDeptError('');
                                 setCustomDeptExistingMatch(null);
                               }}
-                              className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
+                              className="rounded-lg border border-slate-300/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-white/10 hover:text-slate-950 dark:hover:text-white"
                             >
                               Cancel
                             </button>
@@ -1621,7 +1621,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                           </div>
 
                           {customDeptError && (
-                            <div className="space-y-2 rounded-lg border border-rose-400/35 bg-rose-500/10 p-2.5 text-xs text-rose-200">
+                            <div className="space-y-2 rounded-lg border border-rose-400/35 bg-rose-500/10 p-2.5 text-xs text-rose-700 dark:text-rose-200">
                               <p>{customDeptError}</p>
                               {customDeptExistingMatch && (
                                 <button
@@ -1657,7 +1657,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                     };
                                     handleSelectDepartmentOption(normalizedExisting);
                                   }}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-400/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-400/25"
+                                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-400/15 px-3 py-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-200 hover:bg-cyan-400/25"
                                 >
                                   <Check className="h-3.5 w-3.5" />
                                   Use &ldquo;{customDeptExistingMatch.label || customDeptExistingMatch.name}&rdquo;
@@ -1671,7 +1671,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
 
                     {deptIdentity.isCombinedTeam && (
                       <div className="mt-3 rounded-xl border border-cyan-400/35 bg-cyan-400/[0.08] p-3.5 text-xs leading-relaxed text-cyan-100">
-                        <strong className="font-mono uppercase tracking-wider text-cyan-300">
+                        <strong className="font-mono uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
                           Combined UG + PG Eligibility:
                         </strong>{' '}
                         <strong>{deptIdentity.combinedProgrammes.join(' & ')}</strong> students from the same college participate together as{' '}
@@ -1680,8 +1680,8 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                     )}
 
                     {deptIdentity.isSelfOnly && (
-                      <div className="mt-3 rounded-xl border border-amber-400/35 bg-amber-400/[0.08] p-3.5 text-xs leading-relaxed text-amber-100">
-                        <strong className="font-mono uppercase tracking-wider text-amber-300">
+                      <div className="mt-3 rounded-xl border border-amber-400/35 bg-amber-400/[0.08] p-3.5 text-xs leading-relaxed text-amber-800 dark:text-amber-100">
+                        <strong className="font-mono uppercase tracking-wider text-amber-800 dark:text-amber-300">
                           Standalone Self Participation:
                         </strong>{' '}
                         <strong>{deptIdentity.departmentName}</strong> registers as an independent team with its own dedicated Team Name, separate from any combined UG + PG team at your college.
@@ -1690,7 +1690,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
 
                     {deptIdentity.isCustom && (
                       <div className="mt-3 rounded-xl border border-fuchsia-400/35 bg-fuchsia-400/[0.08] p-3.5 text-xs leading-relaxed text-fuchsia-100">
-                        <strong className="font-mono uppercase tracking-wider text-fuchsia-300">
+                        <strong className="font-mono uppercase tracking-wider text-fuchsia-700 dark:text-fuchsia-300">
                           Dedicated Department Team:
                         </strong>{' '}
                         <strong>{deptIdentity.departmentName}</strong> uses its own dedicated college-department team account and official Team Name.
@@ -1712,10 +1712,10 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                       )}
 
                     {deptConflict?.message && (
-                      <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-rose-400/45 bg-rose-500/10 p-3.5 text-xs leading-relaxed text-rose-100">
+                      <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-rose-400/45 bg-rose-500/10 p-3.5 text-xs leading-relaxed text-rose-700 dark:text-rose-100">
                         <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
                         <div>
-                          <strong className="font-mono uppercase tracking-wider text-rose-300">
+                          <strong className="font-mono uppercase tracking-wider text-rose-700 dark:text-rose-300">
                             Registration Conflict Detected:
                           </strong>{' '}
                           {deptConflict.message}
@@ -1730,12 +1730,12 @@ export default function RegistrationForm({ preselectedEventId = null }) {
             {/* STEP 2: MULTI-EVENT SELECTION */}
             {step === 1 && (
               <div className="space-y-6">
-                <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-4 lg:flex-row lg:items-end">
+                <div className="flex flex-col justify-between gap-4 border-b border-slate-300/80 dark:border-white/10 pb-4 lg:flex-row lg:items-end">
                   <div>
-                    <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
+                    <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
                       Select Your Symposium Events
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
                       All available events are selected by default. Tap any card to deselect events you do not wish to enter.
                     </p>
                   </div>
@@ -1766,16 +1766,16 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                             });
                           }
                         }}
-                        className="inline-flex min-h-[40px] items-center rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 font-mono text-xs font-semibold text-slate-100 transition hover:border-cyan-400/40 hover:text-cyan-200"
+                        className="inline-flex min-h-[40px] items-center rounded-full border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/[0.05] px-4 py-1.5 font-mono text-xs font-semibold text-slate-900 dark:text-slate-100 transition hover:border-cyan-400/40 hover:text-cyan-200"
                       >
                         {selectedEvents.length >= remainingOpenEvents.length ? 'Deselect All' : 'Select All'}
                       </button>
                     )}
-                    <span className="inline-flex min-h-[40px] items-center rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-1.5 font-mono text-xs font-semibold text-cyan-300">
+                    <span className="inline-flex min-h-[40px] items-center rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-1.5 font-mono text-xs font-semibold text-cyan-700 dark:text-cyan-300">
                       {selectedEvents.length} Selected{selectedEvents.length > 0 ? ` · ₹${grandTotalAmount}` : ''}
                     </span>
                     <div
-                      className="grid w-full grid-cols-3 gap-1 rounded-full border border-white/10 bg-[#06070B] p-1 text-xs font-semibold sm:inline-flex sm:w-auto"
+                      className="grid w-full grid-cols-3 gap-1 rounded-full border border-slate-300/80 dark:border-white/10 bg-[#06070B] p-1 text-xs font-semibold sm:inline-flex sm:w-auto"
                       role="group"
                       aria-label="Filter registration events by Solo or Team"
                     >
@@ -1792,7 +1792,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                           className={`relative flex h-10 min-w-0 items-center justify-center whitespace-nowrap rounded-full px-3 transition sm:px-4 ${
                             eventTypeFilter === tab.key
                               ? 'text-[#06070B]'
-                              : 'text-slate-400 hover:text-white'
+                              : 'text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                           }`}
                         >
                           {eventTypeFilter === tab.key && (
@@ -1812,15 +1812,15 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                 {eventsLoading ? (
                   <div className="grid gap-4 md:grid-cols-2">
                     {[1, 2, 3, 4].map((i) => (
-                      <div key={i} className="h-40 animate-pulse rounded-2xl bg-white/10" />
+                      <div key={i} className="h-40 animate-pulse rounded-2xl bg-slate-200/75 dark:bg-white/10" />
                     ))}
                   </div>
                 ) : eventsError ? (
-                  <div className="rounded-xl border border-rose-400/40 bg-rose-500/10 p-4 text-sm text-rose-200">
+                  <div className="rounded-xl border border-rose-400/40 bg-rose-500/10 p-4 text-sm text-rose-700 dark:text-rose-200">
                     {eventsError}
                   </div>
                 ) : filteredEvents.length === 0 ? (
-                  <div className="rounded-xl border border-white/10 bg-[#06070B]/70 p-6 text-center text-sm text-slate-300">
+                  <div className="rounded-xl border border-slate-300/80 dark:border-white/10 bg-slate-50/95 dark:bg-[#06070B]/70 p-6 text-center text-sm text-slate-600 dark:text-slate-300">
                     No events available for this filter.
                   </div>
                 ) : (
@@ -1855,38 +1855,38 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                     isSel
                                       ? 'border-cyan-400/70 bg-cyan-400/[0.08] shadow-[0_0_20px_rgba(34,211,238,0.12)]'
                                       : disabled
-                                      ? 'cursor-not-allowed border-white/5 bg-[#06070B]/40 opacity-55'
-                                      : 'cursor-pointer border-white/[0.09] bg-[#06070B]/75 hover:border-white/25'
+                                      ? 'cursor-not-allowed border-white/5 bg-slate-50/95 dark:bg-[#06070B]/40 opacity-55'
+                                      : 'cursor-pointer border-slate-900/[0.08] dark:border-white/[0.09] bg-slate-50/95 dark:bg-[#06070B]/75 hover:border-white/25'
                                   }`}
                                 >
                                   <div>
                                     <div className="flex flex-wrap items-start justify-between gap-2">
                                       <div className="min-w-0 flex-1">
-                                        <span className="block font-display text-base font-bold text-white">
+                                        <span className="block font-display text-base font-bold text-slate-900 dark:text-white">
                                           {ev.name}
                                         </span>
                                         {ev.alternativeName && (
-                                          <span className="mt-0.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
+                                          <span className="mt-0.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                                             Alt: {ev.alternativeName}
                                           </span>
                                         )}
                                       </div>
                                       <div className="flex shrink-0 items-center gap-1.5">
                                         {isSel ? (
-                                          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#06070B]">
+                                          <span className="inline-flex items-center gap-1 rounded-full bg-[#0B1220] px-2.5 py-0.5 text-[10px] font-bold text-white dark:bg-white dark:text-[#06070B]">
                                             <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                                             Selected
                                           </span>
                                         ) : alreadyReg ? (
-                                          <span className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                                          <span className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                                             Registered
                                           </span>
                                         ) : isOpen ? (
-                                          <span className="rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-300">
+                                          <span className="rounded-full border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-700 dark:text-cyan-300">
                                             Open
                                           </span>
                                         ) : (
-                                          <span className="rounded-full border border-rose-400/35 bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-bold text-rose-300">
+                                          <span className="rounded-full border border-rose-400/35 bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300">
                                             Closed
                                           </span>
                                         )}
@@ -1896,25 +1896,25 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                     {(ev.duration || ev.writingDuration) && (
                                       <div className="mt-2 flex flex-wrap gap-1.5">
                                         {ev.duration && (
-                                          <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-200">
-                                            <Clock className="h-3 w-3 shrink-0 text-cyan-300" />
+                                          <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-700 dark:text-cyan-200">
+                                            <Clock className="h-3 w-3 shrink-0 text-cyan-700 dark:text-cyan-300" />
                                             <span>{ev.writingDuration ? `${ev.duration} · ${ev.writingDuration} Writing` : ev.duration}</span>
                                           </span>
                                         )}
                                       </div>
                                     )}
 
-                                    <p className="mt-2 line-clamp-2 text-xs text-slate-400">
+                                    <p className="mt-2 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
                                       {ev.shortDescription || ev.description}
                                     </p>
                                   </div>
 
-                                  <div className="mt-4 space-y-3 border-t border-white/[0.08] pt-3 text-xs">
+                                  <div className="mt-4 space-y-3 border-t border-slate-900/[0.08] dark:border-white/[0.08] pt-3 text-xs">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                      <span className="font-mono font-semibold text-amber-300">
+                                      <span className="font-mono font-semibold text-amber-800 dark:text-amber-300">
                                         ₹{ev.registrationFee} / {ev.pricingModel === 'per_team' ? 'team' : 'person'}
                                       </span>
-                                      <span className="text-slate-300">
+                                      <span className="text-slate-600 dark:text-slate-300">
                                         {ev.teamBased
                                           ? ev.minMembers === ev.maxMembers
                                             ? `${ev.minMembers} members`
@@ -1937,7 +1937,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                           e.stopPropagation();
                                           setDetailEvent(ev);
                                         }}
-                                        className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/50 hover:bg-cyan-400/10 hover:text-white"
+                                        className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-200 transition hover:border-cyan-400/50 hover:bg-cyan-400/10 hover:text-slate-950 dark:hover:text-white"
                                       >
                                         <span>View Details</span>
                                         <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
@@ -1951,7 +1951,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                 )}
 
                 {errors.events && (
-                  <p className="text-xs font-medium text-rose-300">{errors.events}</p>
+                  <p className="text-xs font-medium text-rose-700 dark:text-rose-300">{errors.events}</p>
                 )}
               </div>
             )}
@@ -1960,10 +1960,10 @@ export default function RegistrationForm({ preselectedEventId = null }) {
             {step === 2 && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
+                  <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
                     Enter Participant Details
                   </h3>
-                  <p className="mt-1 text-xs text-slate-300 sm:text-sm">
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 sm:text-sm">
                     Add participant names and mobile numbers for each of your {selectedEvents.length} selected event(s).
                   </p>
                 </div>
@@ -1998,10 +1998,10 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
                           <div className="min-w-0">
-                            <span className="font-mono text-[10px] uppercase tracking-wider text-cyan-300">
+                            <span className="font-mono text-[10px] uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
                               Event #{evIdx + 1} · {ev.subCategory || (ev.category !== 'Technical' && ev.category !== 'Non-Technical' ? ev.category : ev.teamBased ? 'Team Arena' : 'Solo Arena')}
                             </span>
-                            <h4 className="font-display text-base font-bold text-white sm:text-lg">{ev.name}</h4>
+                            <h4 className="font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">{ev.name}</h4>
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2">
@@ -2009,12 +2009,12 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                               <button
                                 type="button"
                                 onClick={() => handleCopyMembersFrom(ev, selectedEvents[0].id)}
-                                className="min-h-[38px] max-w-full rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-left text-[11px] font-semibold leading-snug text-slate-200 hover:border-cyan-400/40"
+                                className="min-h-[38px] max-w-full rounded-lg border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 px-3 py-1.5 text-left text-[11px] font-semibold leading-snug text-slate-700 dark:text-slate-200 hover:border-cyan-400/40"
                               >
                                 Copy from {selectedEvents[0].name}
                               </button>
                             )}
-                            <span className="rounded-full border border-cyan-400/35 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-bold text-cyan-300">
+                            <span className="rounded-full border border-cyan-400/35 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-bold text-cyan-700 dark:text-cyan-300">
                               {teamData.members.length} / {ev.maxMembers} Members
                             </span>
                           </div>
@@ -2022,7 +2022,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
 
                         {availableToReuse.length > 0 && hasOpenSlotOrCapacity && (
                           <div className="mb-3.5 rounded-xl border border-cyan-400/20 bg-cyan-400/[0.04] p-3">
-                            <span className="mb-2 block font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                            <span className="mb-2 block font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
                               Reuse Existing Team Participant
                             </span>
                             <div className="flex flex-wrap gap-2">
@@ -2031,16 +2031,16 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                   key={p.participantId}
                                   type="button"
                                   onClick={() => handleReuseParticipant(ev, p)}
-                                  className="inline-flex min-h-[36px] max-w-full items-center gap-1.5 rounded-lg border border-white/15 bg-[#06070B]/90 px-2.5 py-1.5 text-left text-xs text-slate-200 transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-white"
+                                  className="inline-flex min-h-[36px] max-w-full items-center gap-1.5 rounded-lg border border-slate-300/80 dark:border-white/15 bg-slate-50/95 dark:bg-[#06070B]/90 px-2.5 py-1.5 text-left text-xs text-slate-700 dark:text-slate-200 transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-slate-950 dark:hover:text-white"
                                 >
-                                  <Plus className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
-                                  <span className="truncate font-semibold text-white">{p.name}</span>
+                                  <Plus className="h-3.5 w-3.5 shrink-0 text-cyan-700 dark:text-cyan-300" />
+                                  <span className="truncate font-semibold text-slate-900 dark:text-white">{p.name}</span>
                                   {(p.individualProgramme || p.programme) && (
-                                    <span className="shrink-0 rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] text-indigo-200">
+                                    <span className="shrink-0 rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] text-indigo-700 dark:text-indigo-200">
                                       {p.individualProgramme || p.programme}
                                     </span>
                                   )}
-                                  <span className="shrink-0 font-mono text-[11px] text-slate-400">
+                                  <span className="shrink-0 font-mono text-[11px] text-slate-500 dark:text-slate-400">
                                     · {p.phone}
                                   </span>
                                 </button>
@@ -2055,29 +2055,29 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                             return (
                               <div
                                 key={member.participantId || idx}
-                                className="grid grid-cols-1 gap-3.5 rounded-xl border border-white/10 bg-[#06070B]/75 p-3.5 sm:grid-cols-12 sm:p-4"
+                                className="grid grid-cols-1 gap-3.5 rounded-xl border border-slate-300/80 dark:border-white/10 bg-slate-50/95 dark:bg-[#06070B]/75 p-3.5 sm:grid-cols-12 sm:p-4"
                               >
                                 {member.isReused ? (
                                   <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-10">
                                     <div className="min-w-0 space-y-1">
                                       <div className="flex flex-wrap items-center gap-2">
-                                        <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-300">
+                                        <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
                                           Participant #{idx + 1} · Reused
                                         </span>
-                                        <span className="font-mono text-[10px] text-slate-400">
+                                        <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
                                           ID: {member.participantId}
                                         </span>
                                       </div>
                                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                                        <span className="break-words font-bold text-white">
+                                        <span className="break-words font-bold text-slate-900 dark:text-white">
                                           {member.name}
                                         </span>
-                                        <span className="font-mono text-xs text-cyan-300">
+                                        <span className="font-mono text-xs text-cyan-700 dark:text-cyan-300">
                                           {member.phone}
                                         </span>
                                       </div>
                                       {(mErr.name || mErr.phone || mErr.participantId) && (
-                                        <p className="text-xs text-rose-300">
+                                        <p className="text-xs text-rose-700 dark:text-rose-300">
                                           {mErr.participantId || mErr.name || mErr.phone}
                                         </p>
                                       )}
@@ -2086,7 +2086,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                     <button
                                       type="button"
                                       onClick={() => handleUnlinkReusedMember(ev.id, idx)}
-                                      className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-white/30 hover:text-white"
+                                      className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-white/30 hover:text-slate-950 dark:hover:text-white"
                                     >
                                       Change / Enter New
                                     </button>
@@ -2098,7 +2098,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                         Participant #{idx + 1} Name <span className="text-rose-400">*</span>
                                       </label>
                                       <div className="relative">
-                                        <User className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                        <User className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                                         <input
                                           type="text"
                                           value={member.name}
@@ -2110,7 +2110,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                         />
                                       </div>
                                       {mErr.name && (
-                                        <p className="mt-1 text-xs text-rose-300">{mErr.name}</p>
+                                        <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">{mErr.name}</p>
                                       )}
                                     </div>
 
@@ -2119,7 +2119,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                         Mobile Number <span className="text-rose-400">*</span>
                                       </label>
                                       <div className="relative">
-                                        <Phone className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                        <Phone className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                                         <input
                                           type="tel"
                                           inputMode="numeric"
@@ -2133,7 +2133,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                         />
                                       </div>
                                       {mErr.phone && (
-                                        <p className="mt-1 text-xs text-rose-300">{mErr.phone}</p>
+                                        <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">{mErr.phone}</p>
                                       )}
                                     </div>
                                   </>
@@ -2143,7 +2143,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                   <div className="min-w-0 sm:col-span-10">
                                     <label className="dexus-label">
                                       Individual Department / Programme <span className="text-rose-400">*</span>{' '}
-                                      <span className="font-normal text-slate-400">
+                                      <span className="font-normal text-slate-500 dark:text-slate-400">
                                         ({deptIdentity.combinedProgrammes.join(' / ')} Combined Team)
                                       </span>
                                     </label>
@@ -2169,7 +2169,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                       ))}
                                     </select>
                                     {mErr.individualProgramme && (
-                                      <p className="mt-1 text-xs text-rose-300">
+                                      <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">
                                         {mErr.individualProgramme}
                                       </p>
                                     )}
@@ -2177,10 +2177,10 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                 ) : (
                                   (member.individualProgramme || defaultIndividualProgramme) && (
                                     <div className="flex flex-wrap items-center gap-2 sm:col-span-10">
-                                      <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                                      <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                         Individual Programme:
                                       </span>
-                                      <span className="rounded-lg border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-indigo-200">
+                                      <span className="rounded-lg border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-indigo-700 dark:text-indigo-200">
                                         {member.individualProgramme || defaultIndividualProgramme}
                                       </span>
                                     </div>
@@ -2192,7 +2192,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                     <button
                                       type="button"
                                       onClick={() => handleRemoveMember(ev, idx)}
-                                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl border border-rose-400/30 bg-rose-500/10 py-2.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
+                                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl border border-rose-400/30 bg-rose-500/10 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/20"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                       Remove
@@ -2208,7 +2208,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                           <button
                             type="button"
                             onClick={() => handleAddMember(ev)}
-                            className="mt-3 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-400/20"
+                            className="mt-3 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 py-2 text-xs font-bold text-cyan-700 dark:text-cyan-300 hover:bg-cyan-400/20"
                           >
                             <Plus className="h-4 w-4" />
                             Add Participant
@@ -2216,7 +2216,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                         )}
 
                         {evErr.membersCount && (
-                          <p className="mt-2 text-xs text-rose-300">{evErr.membersCount}</p>
+                          <p className="mt-2 text-xs text-rose-700 dark:text-rose-300">{evErr.membersCount}</p>
                         )}
                       </div>
                     );
@@ -2229,54 +2229,54 @@ export default function RegistrationForm({ preselectedEventId = null }) {
             {step === 3 && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
+                  <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
                     Payment &amp; Final Confirmation
                   </h3>
-                  <p className="mt-1 text-xs text-slate-300 sm:text-sm">
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 sm:text-sm">
                     Review your fee summary, scan &amp; pay via UPI, and enter your Transaction ID to submit.
                   </p>
                 </div>
 
                 {/* Compact Institution + Fee Summary */}
-                <div className="grid gap-4 rounded-xl border border-white/10 bg-[#06070B]/75 p-4 sm:grid-cols-2 sm:p-5">
+                <div className="grid gap-4 rounded-xl border border-slate-300/80 dark:border-white/10 bg-slate-50/95 dark:bg-[#06070B]/75 p-4 sm:grid-cols-2 sm:p-5">
                   <div className="min-w-0 text-xs sm:text-sm">
                     <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-cyan-300">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
                         Account &amp; Institution
                       </span>
                       <button
                         type="button"
                         onClick={() => goToStep(0)}
-                        className="shrink-0 font-mono text-xs font-semibold text-amber-300 hover:underline"
+                        className="shrink-0 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 hover:underline"
                       >
                         Edit
                       </button>
                     </div>
-                    <p className="break-words text-slate-300">
+                    <p className="break-words text-slate-600 dark:text-slate-300">
                       Team Account:{' '}
-                      <span className="break-all font-mono text-cyan-200">{user?.email}</span>
+                      <span className="break-all font-mono text-cyan-700 dark:text-cyan-200">{user?.email}</span>
                     </p>
-                    <p className="mt-1 break-words text-slate-300">
-                      <strong className="text-white">{collegeName}</strong>
-                      {collegeLocation ? ` (${collegeLocation})` : ''} · <strong className="text-cyan-200">{departmentName}</strong>
+                    <p className="mt-1 break-words text-slate-600 dark:text-slate-300">
+                      <strong className="text-slate-900 dark:text-white">{collegeName}</strong>
+                      {collegeLocation ? ` (${collegeLocation})` : ''} · <strong className="text-cyan-700 dark:text-cyan-200">{departmentName}</strong>
                     </p>
-                    <p className="mt-1 break-words text-xs text-slate-400">
+                    <p className="mt-1 break-words text-xs text-slate-500 dark:text-slate-400">
                       Team Name:{' '}
-                      <strong className="font-mono uppercase tracking-wider text-white">
+                      <strong className="font-mono uppercase tracking-wider text-slate-900 dark:text-white">
                         {teamIdentity?.lotName || 'Assigned automatically upon submission'}
                       </strong>
                     </p>
                   </div>
 
-                  <div className="min-w-0 border-t border-white/10 pt-3 text-xs sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 sm:text-sm">
+                  <div className="min-w-0 border-t border-slate-300/80 dark:border-white/10 pt-3 text-xs sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 sm:text-sm">
                     <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-cyan-300">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
                         Selected Events ({eventSummaries.length})
                       </span>
                       <button
                         type="button"
                         onClick={() => goToStep(2)}
-                        className="shrink-0 font-mono text-xs font-semibold text-amber-300 hover:underline"
+                        className="shrink-0 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 hover:underline"
                       >
                         Edit Members
                       </button>
@@ -2284,10 +2284,10 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                     <div className="space-y-1.5">
                       {eventSummaries.map((item) => (
                         <div key={item.event.id} className="flex items-center justify-between gap-2 text-xs">
-                          <span className="truncate text-slate-200">
-                            {item.event.name} <span className="text-slate-400">({item.members.length}p)</span>
+                          <span className="truncate text-slate-700 dark:text-slate-200">
+                            {item.event.name} <span className="text-slate-500 dark:text-slate-400">({item.members.length}p)</span>
                           </span>
-                          <span className="shrink-0 font-mono font-bold text-cyan-300">₹{item.subtotal}</span>
+                          <span className="shrink-0 font-mono font-bold text-cyan-700 dark:text-cyan-300">₹{item.subtotal}</span>
                         </div>
                       ))}
                     </div>
@@ -2296,7 +2296,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
 
                 <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-12">
                   {/* Left: Responsive QR Code + UPI ID */}
-                  <div className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-white/15 bg-[#06070B]/85 p-4 text-center sm:p-6 md:col-span-6 lg:col-span-5">
+                  <div className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-50/95 dark:bg-[#06070B]/85 p-4 text-center sm:p-6 md:col-span-6 lg:col-span-5">
                     <div className="aspect-square w-full max-w-[176px] rounded-2xl bg-white p-2 ring-1 ring-white/20 sm:max-w-[208px] sm:p-2.5 lg:max-w-[224px]">
                       <img
                         src={ASSET_MANIFEST.paymentQr}
@@ -2310,23 +2310,23 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                       />
                     </div>
 
-                    <p className="mt-3 text-[11px] font-medium text-slate-300 sm:text-xs">
+                    <p className="mt-3 text-[11px] font-medium text-slate-600 dark:text-slate-300 sm:text-xs">
                       Scan to pay with any UPI app
                     </p>
 
-                    <div className="mt-3 flex w-full max-w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-white/15 bg-[#0B0E16] px-3 py-2.5 text-left sm:px-3.5">
+                    <div className="mt-3 flex w-full max-w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-300/80 dark:border-white/15 bg-[#0B0E16] px-3 py-2.5 text-left sm:px-3.5">
                       <div className="min-w-0 flex-1">
-                        <span className="block font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                        <span className="block font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           UPI ID
                         </span>
-                        <span className="mt-0.5 block break-all font-mono text-[11px] font-bold leading-snug text-cyan-200 sm:text-xs">
+                        <span className="mt-0.5 block break-all font-mono text-[11px] font-bold leading-snug text-cyan-700 dark:text-cyan-200 sm:text-xs">
                           {paymentSettings.upiId}
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={handleCopyUpi}
-                        className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-cyan-300 transition hover:bg-white/15"
+                        className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg bg-slate-200/75 dark:bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 transition hover:bg-white/15"
                         title="Copy UPI ID"
                         aria-label="Copy UPI ID"
                       >
@@ -2349,25 +2349,25 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                   <div className="flex min-w-0 flex-col justify-between space-y-4 md:col-span-6 lg:col-span-7">
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/35 bg-emerald-500/10 p-4">
                       <div>
-                        <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+                        <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-200">
                           Final Total Payable
                         </span>
-                        <span className="text-xs text-slate-300">
+                        <span className="text-xs text-slate-600 dark:text-slate-300">
                           {eventSummaries.length} event(s) combined
                         </span>
                       </div>
-                      <span className="font-display text-3xl font-black text-emerald-300 sm:text-4xl">
+                      <span className="font-display text-3xl font-black text-emerald-700 dark:text-emerald-300 sm:text-4xl">
                         ₹{grandTotalAmount}
                       </span>
                     </div>
 
-                    <p className="text-xs leading-relaxed text-slate-300">
+                    <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                       {paymentSettings.instructions}
                     </p>
 
-                    <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-100">
+                    <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-100">
                       <div className="flex items-start gap-2">
-                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300" />
                         <span>
                           Payment status remains <strong>Pending</strong> until verified by an administrator.
                         </span>
@@ -2379,7 +2379,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                         UPI Transaction / UTR Reference ID <span className="text-rose-400">*</span>
                       </label>
                       <div className="relative">
-                        <Receipt className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <Receipt className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                         <input
                           id="tx-id-input"
                           type="text"
@@ -2393,11 +2393,11 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                         />
                       </div>
                       {errors.transactionId && (
-                        <p className="mt-1.5 text-xs text-rose-300">{errors.transactionId}</p>
+                        <p className="mt-1.5 text-xs text-rose-700 dark:text-rose-300">{errors.transactionId}</p>
                       )}
                     </div>
 
-                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#050b1d]/60 p-3 text-xs text-slate-300">
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-300/80 dark:border-white/10 bg-slate-50/95 dark:bg-[#050b1d]/60 p-3 text-xs text-slate-600 dark:text-slate-300">
                       <input
                         type="checkbox"
                         checked={acceptedRules}
@@ -2405,18 +2405,18 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                           setAcceptedRules(e.target.checked);
                           setErrors((prev) => ({ ...prev, acceptedRules: undefined }));
                         }}
-                        className="mt-0.5 h-4 w-4 rounded border-cyan-400/40 bg-[#050b1d] text-[#04D2FD]"
+                        className="mt-0.5 h-4 w-4 rounded border-cyan-400/40 bg-[#050b1d] text-cyan-700 dark:text-[#04D2FD]"
                       />
                       <span>
                         I confirm that all participant details and the UPI Transaction ID are accurate, and I agree to follow the official DEXUS 2K26 symposium rules.
                       </span>
                     </label>
                     {errors.acceptedRules && (
-                      <p className="text-xs font-medium text-rose-300">{errors.acceptedRules}</p>
+                      <p className="text-xs font-medium text-rose-700 dark:text-rose-300">{errors.acceptedRules}</p>
                     )}
 
                     {submitState.error && (
-                      <div className="flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3.5 text-xs text-rose-200">
+                      <div className="flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3.5 text-xs text-rose-700 dark:text-rose-200">
                         <AlertCircle className="h-4 w-4 shrink-0" />
                         <span>{submitState.error}</span>
                       </div>
@@ -2429,13 +2429,13 @@ export default function RegistrationForm({ preselectedEventId = null }) {
         </AnimatePresence>
 
         {/* Sticky-on-Mobile Navigation Footer */}
-        <div className="sticky bottom-2 z-30 mt-6 flex items-center justify-between gap-2.5 rounded-2xl border border-white/15 bg-[#0B0E16]/95 p-2.5 backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.65)] sm:static sm:mt-8 sm:rounded-none sm:border-0 sm:border-t sm:border-white/10 sm:bg-transparent sm:p-0 sm:pt-6 sm:shadow-none">
+        <div className="sticky bottom-2 z-30 mt-6 flex items-center justify-between gap-2.5 rounded-2xl border border-slate-300/80 dark:border-white/15 bg-white/95 dark:bg-[#0B0E16]/95 p-2.5 backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.65)] sm:static sm:mt-8 sm:rounded-none sm:border-0 sm:border-t sm:border-white/10 sm:bg-transparent sm:p-0 sm:pt-6 sm:shadow-none">
           <motion.button
             type="button"
             whileTap={{ scale: 0.97 }}
             onClick={handleBack}
             disabled={step === 0 || submitState.loading}
-            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10 disabled:pointer-events-none disabled:opacity-40 sm:flex-none sm:px-6"
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 transition hover:bg-slate-200/80 dark:hover:bg-white/10 disabled:pointer-events-none disabled:opacity-40 sm:flex-none sm:px-6"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" />
             <span>Back</span>
@@ -2446,7 +2446,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
               type="button"
               whileTap={{ scale: 0.97 }}
               onClick={handleNext}
-              className="dexus-shimmer-btn inline-flex min-h-[48px] flex-[1.5] items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#06070B] transition hover:bg-cyan-50 sm:flex-none sm:px-8"
+              className="dexus-shimmer-btn inline-flex min-h-[48px] flex-[1.5] items-center justify-center gap-2 rounded-full bg-[#0B1220] px-5 py-2.5 text-sm font-bold text-white dark:bg-white dark:text-[#06070B] transition hover:bg-cyan-50 sm:flex-none sm:px-8"
             >
               <span>Continue</span>
               <ArrowRight className="h-4 w-4 shrink-0" />
@@ -2456,7 +2456,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
               type="submit"
               whileTap={{ scale: 0.97 }}
               disabled={submitState.loading}
-              className="dexus-shimmer-btn inline-flex min-h-[48px] flex-[1.7] items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#06070B] transition hover:bg-emerald-50 disabled:opacity-60 sm:flex-none sm:px-8"
+              className="dexus-shimmer-btn inline-flex min-h-[48px] flex-[1.7] items-center justify-center gap-2 rounded-full bg-[#0B1220] px-5 py-2.5 text-sm font-bold text-white dark:bg-white dark:text-[#06070B] transition hover:bg-emerald-50 disabled:opacity-60 sm:flex-none sm:px-8"
             >
               {submitState.loading ? (
                 <>

@@ -419,7 +419,7 @@ export default function AdminRegistrations({
               value={r.registrationId}
               mono
               lines={1}
-              className="font-bold text-[#40F0FF]"
+              className="font-bold text-cyan-700 dark:text-[#40F0FF]"
             />
           </AdminTd>
 
@@ -427,7 +427,7 @@ export default function AdminRegistrations({
             <AdminCellText
               value={r.collegeName}
               lines={2}
-              className="text-slate-200"
+              className="text-slate-700 dark:text-slate-200"
             />
           </AdminTd>
 
@@ -435,7 +435,7 @@ export default function AdminRegistrations({
             <AdminCellText
               value={deptLabel}
               lines={2}
-              className="text-slate-300"
+              className="text-slate-600 dark:text-slate-300"
             />
             {r._isCombinedTeam && (
               <span
@@ -444,7 +444,7 @@ export default function AdminRegistrations({
                     ? `${r._combinedProgrammes.join(' & ')} Combined`
                     : 'UG & PG Combined'
                 }
-                className="mt-1 inline-block max-w-full truncate rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-200"
+                className="mt-1 inline-block max-w-full truncate rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-700 dark:text-cyan-200"
               >
                 {r._combinedProgrammes?.length > 0
                   ? `${r._combinedProgrammes.join(' & ')} Combined`
@@ -458,18 +458,18 @@ export default function AdminRegistrations({
               <div className="flex min-w-0 flex-col items-start gap-1">
                 <span
                   title={r._resolvedLotName}
-                  className="inline-flex max-w-full items-center truncate rounded-full border border-cyan-400/35 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-cyan-200"
+                  className="inline-flex max-w-full items-center truncate rounded-full border border-cyan-400/35 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-cyan-700 dark:text-cyan-200"
                 >
                   {r._resolvedLotName}
                 </span>
                 {r._resolvedDexusNumber && (
-                  <span className="font-mono text-[10px] font-semibold text-slate-400">
+                  <span className="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                     {r._resolvedDexusNumber}
                   </span>
                 )}
               </div>
             ) : (
-              <span className="text-xs italic text-slate-400">Not Assigned</span>
+              <span className="text-xs italic text-slate-500 dark:text-slate-400">Not Assigned</span>
             )}
           </AdminTd>
 
@@ -477,7 +477,7 @@ export default function AdminRegistrations({
             <AdminCellText
               value={resolvedTeamDisplay}
               lines={1}
-              className="font-medium text-white"
+              className="font-medium text-slate-900 dark:text-white"
             />
           </AdminTd>
 
@@ -486,7 +486,7 @@ export default function AdminRegistrations({
               value={r.userEmail || r.email || ''}
               mono
               lines={1}
-              className="text-xs text-cyan-200"
+              className="text-xs text-cyan-700 dark:text-cyan-200"
             />
           </AdminTd>
 
@@ -494,7 +494,7 @@ export default function AdminRegistrations({
             <AdminCellText
               value={r.eventName}
               lines={2}
-              className="font-semibold text-white"
+              className="font-semibold text-slate-900 dark:text-white"
             />
           </AdminTd>
 
@@ -514,18 +514,18 @@ export default function AdminRegistrations({
                   <div
                     key={m.participantId || idx}
                     title={fullMemberTitle}
-                    className="flex min-w-0 items-center justify-between gap-2 text-slate-200"
+                    className="flex min-w-0 items-center justify-between gap-2 text-slate-700 dark:text-slate-200"
                   >
-                    <span className="min-w-0 flex-1 truncate font-medium text-white">
+                    <span className="min-w-0 flex-1 truncate font-medium text-slate-900 dark:text-white">
                       {m.name || '—'}
                       {indProg && (
-                        <span className="ml-1.5 rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] text-indigo-200">
+                        <span className="ml-1.5 rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] text-indigo-700 dark:text-indigo-200">
                           {indProg}
                         </span>
                       )}
                     </span>
                     {m.phone && (
-                      <span className="shrink-0 font-mono text-[11px] text-slate-400">
+                      <span className="shrink-0 font-mono text-[11px] text-slate-500 dark:text-slate-400">
                         {m.phone}
                       </span>
                     )}
@@ -536,7 +536,7 @@ export default function AdminRegistrations({
           </AdminTd>
 
           <AdminTd>
-            <div className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-cyan-400/25 bg-[#050b1d] px-2.5 py-1 font-mono text-xs font-bold text-[#40F0FF]">
+            <div className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-cyan-400/25 bg-[#050b1d] px-2.5 py-1 font-mono text-xs font-bold text-cyan-700 dark:text-[#40F0FF]">
               <span
                 title={r.transactionId || undefined}
                 className="min-w-0 truncate"
@@ -547,12 +547,12 @@ export default function AdminRegistrations({
                 <button
                   type="button"
                   onClick={() => handleCopyTx(r.transactionId)}
-                  className="shrink-0 text-slate-400 hover:text-white"
+                  className="shrink-0 text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
                   title="Copy Transaction ID"
                   aria-label="Copy Transaction ID"
                 >
                   {copiedTx === r.transactionId ? (
-                    <Check className="h-3 w-3 text-emerald-300" />
+                    <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-300" />
                   ) : (
                     <Copy className="h-3 w-3" />
                   )}
@@ -562,7 +562,7 @@ export default function AdminRegistrations({
           </AdminTd>
 
           <AdminTd align="right">
-            <span className="whitespace-nowrap font-mono font-bold text-emerald-300">
+            <span className="whitespace-nowrap font-mono font-bold text-emerald-700 dark:text-emerald-300">
               ₹{r.totalAmount ?? r.registrationFee ?? 0}
             </span>
           </AdminTd>
@@ -571,10 +571,10 @@ export default function AdminRegistrations({
             <span
               className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
                 r.paymentStatus === 'verified'
-                  ? 'bg-emerald-500/20 text-emerald-300'
+                  ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                   : r.paymentStatus === 'rejected'
-                  ? 'bg-rose-500/20 text-rose-300'
-                  : 'bg-amber-500/20 text-amber-300'
+                  ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
+                  : 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
               }`}
             >
               {r.paymentStatus === 'verified' ? (
@@ -620,7 +620,7 @@ export default function AdminRegistrations({
       <div className="dexus-glass w-full rounded-3xl p-5">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
             <input
               type="text"
               value={searchQuery}
@@ -634,7 +634,7 @@ export default function AdminRegistrations({
           </div>
 
           <div className="relative">
-            <CreditCard className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[#40F0FF]" />
+            <CreditCard className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-cyan-700 dark:text-[#40F0FF]" />
             <input
               type="text"
               value={txFilter}
@@ -732,10 +732,10 @@ export default function AdminRegistrations({
           </select>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-slate-400">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-300/80 dark:border-white/10 pt-3 text-xs text-slate-500 dark:text-slate-400">
           <span>
-            Showing <strong className="text-white">{filtered.length}</strong> registration(s) across{' '}
-            <strong className="text-[#40F0FF]">{groupedHierarchy.length}</strong> college(s)
+            Showing <strong className="text-slate-900 dark:text-white">{filtered.length}</strong> registration(s) across{' '}
+            <strong className="text-cyan-700 dark:text-[#40F0FF]">{groupedHierarchy.length}</strong> college(s)
           </span>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -747,7 +747,7 @@ export default function AdminRegistrations({
                   setSortBy(e.target.value);
                   setPage(1);
                 }}
-                className="rounded-lg border border-white/15 bg-[#050b1d] px-2.5 py-1 text-xs text-white"
+                className="rounded-lg border border-slate-300/80 dark:border-white/15 bg-[#050b1d] px-2.5 py-1 text-xs text-slate-900 dark:text-white"
               >
                 <option value="default">Default (Latest)</option>
                 <option value="registrationId">Registration ID</option>
@@ -761,7 +761,7 @@ export default function AdminRegistrations({
                 <button
                   type="button"
                   onClick={() => setSortAsc((prev) => !prev)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#050b1d] px-2 py-1 text-xs text-cyan-300 hover:border-cyan-400/40"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300/80 dark:border-white/15 bg-[#050b1d] px-2 py-1 text-xs text-cyan-700 dark:text-cyan-300 hover:border-cyan-400/40"
                   title={sortAsc ? 'Ascending' : 'Descending'}
                 >
                   <ArrowUpDown className="h-3 w-3" />
@@ -778,7 +778,7 @@ export default function AdminRegistrations({
                   setRegStatusFilter(e.target.value);
                   setPage(1);
                 }}
-                className="rounded-lg border border-white/15 bg-[#050b1d] px-2.5 py-1 text-xs capitalize text-white"
+                className="rounded-lg border border-slate-300/80 dark:border-white/15 bg-[#050b1d] px-2.5 py-1 text-xs capitalize text-slate-900 dark:text-white"
               >
                 <option value="ALL">All</option>
                 {REGISTRATION_STATUSES.map((s) => (
@@ -793,20 +793,20 @@ export default function AdminRegistrations({
               type="button"
               disabled={filtered.length === 0}
               onClick={() => exportRegistrationsCsv(filtered, 'dexus-2k26-registrations.csv')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-3 py-1.5 text-xs font-bold text-[#40F0FF] transition hover:bg-cyan-400/20 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-3 py-1.5 text-xs font-bold text-cyan-700 dark:text-[#40F0FF] transition hover:bg-cyan-400/20 disabled:opacity-40"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
             </button>
 
-            <div className="inline-flex rounded-xl border border-white/15 bg-[#050b1d] p-0.5">
+            <div className="inline-flex rounded-xl border border-slate-300/80 dark:border-white/15 bg-[#050b1d] p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode('grouped')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition ${
                   viewMode === 'grouped'
-                    ? 'bg-gradient-to-r from-[#04D2FD] to-[#D946EF] text-white'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-gradient-to-r from-[#04D2FD] to-[#D946EF] text-slate-900 dark:text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
                 <Layers className="h-3.5 w-3.5" />
@@ -817,8 +817,8 @@ export default function AdminRegistrations({
                 onClick={() => setViewMode('table')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition ${
                   viewMode === 'table'
-                    ? 'bg-gradient-to-r from-[#04D2FD] to-[#D946EF] text-white'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-gradient-to-r from-[#04D2FD] to-[#D946EF] text-slate-900 dark:text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
                 <Table2 className="h-3.5 w-3.5" />
@@ -835,7 +835,7 @@ export default function AdminRegistrations({
       {viewMode === 'grouped' ? (
         <div className="space-y-6">
           {groupedHierarchy.length === 0 ? (
-            <div className="dexus-glass rounded-3xl p-10 text-center text-sm text-slate-400">
+            <div className="dexus-glass rounded-3xl p-10 text-center text-sm text-slate-500 dark:text-slate-400">
               No registrations match the current filters.
             </div>
           ) : (
@@ -849,32 +849,32 @@ export default function AdminRegistrations({
                 {/* Level 1: College Header */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cyan-400/20 bg-gradient-to-r from-[#04D2FD]/15 via-[#0B1534] to-[#D946EF]/10 px-4 py-4 sm:px-6">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <Building2 className="h-5 w-5 shrink-0 text-[#04D2FD]" />
+                    <Building2 className="h-5 w-5 shrink-0 text-cyan-700 dark:text-[#04D2FD]" />
                     <div className="min-w-0">
-                      <div className="break-words font-display text-base font-black text-white sm:text-lg">
+                      <div className="break-words font-display text-base font-black text-slate-900 dark:text-white sm:text-lg">
                         {col.collegeName}
                       </div>
-                      <div className="text-xs text-slate-300">
+                      <div className="text-xs text-slate-600 dark:text-slate-300">
                         {col.departments.length} department(s) · {col.count} registration(s)
                       </div>
                     </div>
                   </div>
-                  <div className="shrink-0 font-display text-lg font-black text-emerald-300">
+                  <div className="shrink-0 font-display text-lg font-black text-emerald-700 dark:text-emerald-300">
                     ₹{col.totalAmount}
                   </div>
                 </div>
 
                 {/* Level 2: Departments */}
-                <div className="divide-y divide-white/10">
+                <div className="divide-y divide-slate-200 dark:divide-white/10">
                   {col.departments.map((dept) => (
                     <div key={dept.departmentName} className="min-w-0 p-4 sm:p-6">
                       <div className="mb-4 flex min-w-0 flex-wrap items-center gap-2 text-sm font-bold text-[#D946EF]">
                         <GraduationCap className="h-4 w-4 shrink-0" />
                         <span className="min-w-0 break-words">{dept.departmentName}</span>
-                        <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+                        <span className="shrink-0 rounded-full bg-slate-200/75 dark:bg-white/10 px-2 py-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-300">
                           {dept.count}
                         </span>
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-cyan-400/35 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[11px] text-cyan-200">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-cyan-400/35 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[11px] text-cyan-700 dark:text-cyan-200">
                           <Shield className="h-3 w-3 shrink-0" />
                           {dept.lotName}
                         </span>
@@ -890,28 +890,28 @@ export default function AdminRegistrations({
                               key={txGroupKey}
                               variant="nested"
                               header={
-                                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#070E23]/90 px-4 py-3">
+                                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300/80 dark:border-white/10 bg-white/95 dark:bg-[#070E23]/90 px-4 py-3">
                                   <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:gap-3">
-                                    <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                                    <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                       Transaction ID:
                                     </span>
-                                    <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-bold text-[#40F0FF]">
+                                    <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-bold text-cyan-700 dark:text-[#40F0FF]">
                                       <span className="truncate">{tx.transactionId}</span>
                                       <button
                                         type="button"
                                         onClick={() => handleCopyTx(tx.transactionId)}
-                                        className="shrink-0 text-slate-300 hover:text-white"
+                                        className="shrink-0 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
                                         title="Copy Transaction ID"
                                         aria-label="Copy Transaction ID"
                                       >
                                         {copiedTx === tx.transactionId ? (
-                                          <Check className="h-3.5 w-3.5 text-emerald-300" />
+                                          <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300" />
                                         ) : (
                                           <Copy className="h-3.5 w-3.5" />
                                         )}
                                       </button>
                                     </span>
-                                    <span className="text-xs font-semibold text-emerald-300">
+                                    <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                                       Batch Total: ₹{tx.totalAmount}
                                     </span>
                                   </div>
@@ -961,7 +961,7 @@ export default function AdminRegistrations({
         <AdminTableContainer
           footer={
             totalPages > 1 ? (
-              <div className="flex items-center justify-between border-t border-white/10 px-5 py-3 text-xs text-slate-300">
+              <div className="flex items-center justify-between border-t border-slate-300/80 dark:border-white/10 px-5 py-3 text-xs text-slate-600 dark:text-slate-300">
                 <span>
                   Page {safePage} of {totalPages}
                 </span>
@@ -970,7 +970,7 @@ export default function AdminRegistrations({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 px-3 py-1.5 disabled:opacity-40"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     Prev
@@ -979,7 +979,7 @@ export default function AdminRegistrations({
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 px-3 py-1.5 disabled:opacity-40"
                   >
                     Next
                     <ChevronRight className="h-3.5 w-3.5" />
@@ -1030,28 +1030,28 @@ export default function AdminRegistrations({
               <button
                 type="button"
                 onClick={() => setActiveReg(null)}
-                className="absolute right-4 top-4 rounded-full border border-white/15 bg-white/5 p-2 text-slate-300 hover:text-white"
+                className="absolute right-4 top-4 rounded-full border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 p-2 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <div className="font-mono text-xs text-[#40F0FF]">{activeReg.registrationId}</div>
-              <h3 className="mt-1 font-display text-2xl font-black text-white">
+              <div className="font-mono text-xs text-cyan-700 dark:text-[#40F0FF]">{activeReg.registrationId}</div>
+              <h3 className="mt-1 font-display text-2xl font-black text-slate-900 dark:text-white">
                 {activeReg.eventName}
               </h3>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-slate-600 dark:text-slate-300">
                 {activeReg.collegeName} · {activeReg.departmentName}
               </p>
 
-              <div className="mt-5 grid gap-3 rounded-2xl border border-white/10 bg-[#050b1d]/80 p-4 text-xs sm:grid-cols-2">
-                <p><span className="text-slate-400">Account:</span> {activeReg.userEmail}</p>
-                <p><span className="text-slate-400">Amount:</span> <strong className="text-emerald-300">₹{activeReg.totalAmount ?? activeReg.registrationFee}</strong></p>
-                <p><span className="text-slate-400">Lot Name:</span> <strong className="font-mono text-cyan-300">{activeReg._resolvedLotName || 'Not Assigned'}</strong></p>
-                <p><span className="text-slate-400">Team Name:</span> <strong className="text-white">{activeReg.teamName || '—'}</strong></p>
-                <p className="sm:col-span-2"><span className="text-slate-400">Transaction ID:</span> <span className="font-mono font-bold text-[#40F0FF]">{activeReg.transactionId}</span></p>
+              <div className="mt-5 grid gap-3 rounded-2xl border border-slate-300/80 dark:border-white/10 bg-slate-50/95 dark:bg-[#050b1d]/80 p-4 text-xs sm:grid-cols-2">
+                <p><span className="text-slate-500 dark:text-slate-400">Account:</span> {activeReg.userEmail}</p>
+                <p><span className="text-slate-500 dark:text-slate-400">Amount:</span> <strong className="text-emerald-700 dark:text-emerald-300">₹{activeReg.totalAmount ?? activeReg.registrationFee}</strong></p>
+                <p><span className="text-slate-500 dark:text-slate-400">Lot Name:</span> <strong className="font-mono text-cyan-700 dark:text-cyan-300">{activeReg._resolvedLotName || 'Not Assigned'}</strong></p>
+                <p><span className="text-slate-500 dark:text-slate-400">Team Name:</span> <strong className="text-slate-900 dark:text-white">{activeReg.teamName || '—'}</strong></p>
+                <p className="sm:col-span-2"><span className="text-slate-500 dark:text-slate-400">Transaction ID:</span> <span className="font-mono font-bold text-cyan-700 dark:text-[#40F0FF]">{activeReg.transactionId}</span></p>
               </div>
 
-              <div className="mt-4 rounded-2xl border border-white/10 bg-[#050b1d]/80 p-4">
+              <div className="mt-4 rounded-2xl border border-slate-300/80 dark:border-white/10 bg-slate-50/95 dark:bg-[#050b1d]/80 p-4">
                 <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[#9AD8F5]">
                   Participants ({activeReg.members?.length || 0})
                 </div>
@@ -1066,16 +1066,16 @@ export default function AdminRegistrations({
                         ''
                     );
                     return (
-                      <div key={m.participantId || i} className="flex flex-wrap items-center justify-between gap-2 text-slate-200">
-                        <span className="font-semibold text-white">
+                      <div key={m.participantId || i} className="flex flex-wrap items-center justify-between gap-2 text-slate-700 dark:text-slate-200">
+                        <span className="font-semibold text-slate-900 dark:text-white">
                           {i + 1}. {m.name}
                           {indProg && (
-                            <span className="ml-2 rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] text-indigo-200">
+                            <span className="ml-2 rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] text-indigo-700 dark:text-indigo-200">
                               {indProg}
                             </span>
                           )}
                         </span>
-                        <span className="font-mono text-slate-400">{m.phone}</span>
+                        <span className="font-mono text-slate-500 dark:text-slate-400">{m.phone}</span>
                       </div>
                     );
                   })}
@@ -1108,7 +1108,7 @@ export default function AdminRegistrations({
                   type="button"
                   disabled={actionBusy}
                   onClick={() => handleVerifyPayment('rejected')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-500/20 px-4 py-2.5 text-xs font-bold text-rose-200 hover:bg-rose-500/30 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-500/20 px-4 py-2.5 text-xs font-bold text-rose-700 dark:text-rose-200 hover:bg-rose-500/30 disabled:opacity-50"
                 >
                   <XCircle className="h-4 w-4" />
                   Reject Payment
@@ -1118,7 +1118,7 @@ export default function AdminRegistrations({
                   value={activeReg.registrationStatus || 'pending'}
                   disabled={actionBusy}
                   onChange={(e) => handleStatusChange(e.target.value)}
-                  className="ml-auto rounded-xl border border-white/15 bg-[#050b1d] px-3 py-2 text-xs font-semibold capitalize text-white"
+                  className="ml-auto rounded-xl border border-slate-300/80 dark:border-white/15 bg-[#050b1d] px-3 py-2 text-xs font-semibold capitalize text-slate-900 dark:text-white"
                 >
                   {REGISTRATION_STATUSES.map((s) => (
                     <option key={s} value={s}>

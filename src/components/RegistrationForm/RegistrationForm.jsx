@@ -27,6 +27,8 @@ import {
   User,
   Clock,
   ArrowUpRight,
+  Banknote,
+  QrCode,
 } from 'lucide-react';
 import { ASSET_MANIFEST } from '../../assets/assetManifest';
 import { useAuth } from '../../hooks/useAuth';
@@ -125,6 +127,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
   const [eventTeams, setEventTeams] = useState({});
   const [savedParticipants, setSavedParticipants] = useState([]);
 
+  const [paymentMode, setPaymentMode] = useState('online');
   const [transactionId, setTransactionId] = useState('');
   const [acceptedRules, setAcceptedRules] = useState(false);
   const [copiedUpi, setCopiedUpi] = useState(false);
@@ -909,7 +912,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
       }
     }
     if (currentStep === 3) {
-      const payErrs = validatePaymentStep({ transactionId });
+      const payErrs = validatePaymentStep({ paymentMode, transactionId });
       Object.assign(nextErrors, payErrs);
       if (!acceptedRules) {
         nextErrors.acceptedRules =
@@ -980,7 +983,8 @@ export default function RegistrationForm({ preselectedEventId = null }) {
             event: s.event,
             members: s.members,
           })),
-          transactionId,
+          paymentMode,
+          transactionId: paymentMode === 'offline' ? (transactionId.trim() || null) : transactionId.trim(),
         },
         {
           onStatus: (statusText) => setSubmitState((prev) => ({ ...prev, statusText })),
@@ -1032,6 +1036,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
       return next;
     });
     hasInitializedEventsRef.current = true;
+    setPaymentMode('online');
     setTransactionId('');
     setAcceptedRules(false);
     setErrors({});
@@ -1065,10 +1070,28 @@ export default function RegistrationForm({ preselectedEventId = null }) {
           {completedRegistrations.length} Event Registration{completedRegistrations.length > 1 ? 's' : ''} Submitted!
         </h2>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-          Recorded under Transaction ID{' '}
-          <span className="font-mono font-bold text-cyan-700 dark:text-cyan-300">
-            {completedRegistrations[0]?.transactionId}
-          </span>
+          {completedRegistrations[0]?.paymentMode === 'offline' ? (
+            <>
+              Recorded as <strong className="text-cyan-700 dark:text-cyan-300">Offline Payment</strong>
+              {completedRegistrations[0]?.transactionId ? (
+                <>
+                  {' '}
+                  (Ref:{' '}
+                  <span className="font-mono font-bold text-cyan-700 dark:text-cyan-300">
+                    {completedRegistrations[0].transactionId}
+                  </span>
+                  )
+                </>
+              ) : null}
+            </>
+          ) : (
+            <>
+              Recorded under Transaction ID{' '}
+              <span className="font-mono font-bold text-cyan-700 dark:text-cyan-300">
+                {completedRegistrations[0]?.transactionId}
+              </span>
+            </>
+          )}
           . Payment status is <strong className="text-amber-800 dark:text-amber-300">Pending</strong> until verified by an organizer.
         </p>
 
@@ -2233,8 +2256,103 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                     Payment &amp; Final Confirmation
                   </h3>
                   <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 sm:text-sm">
-                    Review your fee summary, scan &amp; pay via UPI, and enter your Transaction ID to submit.
+                    {paymentMode === 'offline'
+                      ? 'Review your fee summary and submit your registration for offline payment at the college.'
+                      : 'Review your fee summary, scan & pay via UPI, and enter your Transaction ID to submit.'}
                   </p>
+                </div>
+
+                {/* Payment Mode Selector */}
+                <div>
+                  <span className="dexus-label mb-2 block">Select Payment Mode *</span>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment Mode">
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={paymentMode === 'online'}
+                      onClick={() => {
+                        setPaymentMode('online');
+                        setErrors((prev) => ({
+                          ...prev,
+                          paymentMode: undefined,
+                          transactionId: undefined,
+                        }));
+                      }}
+                      className={`group flex min-h-[76px] items-start gap-3.5 rounded-2xl border p-4 text-left transition-all duration-200 ${
+                        paymentMode === 'online'
+                          ? 'border-cyan-600 bg-cyan-50/90 ring-2 ring-cyan-500/25 dark:border-[#04D2FD] dark:bg-cyan-500/10 dark:ring-[#04D2FD]/25'
+                          : 'border-slate-300/80 bg-slate-50/80 hover:border-cyan-500/50 hover:bg-white dark:border-white/10 dark:bg-[#06070B]/70 dark:hover:border-cyan-400/40 dark:hover:bg-[#070E23]'
+                      }`}
+                    >
+                      <div
+                        className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                          paymentMode === 'online'
+                            ? 'bg-cyan-600 text-white dark:bg-[#04D2FD] dark:text-[#050b1d]'
+                            : 'bg-slate-200/80 text-slate-600 dark:bg-white/10 dark:text-slate-300'
+                        }`}
+                      >
+                        <QrCode className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                            Online Payment
+                          </span>
+                          <span className="rounded-full border border-cyan-600/25 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-800 dark:border-cyan-400/30 dark:text-cyan-200">
+                            UPI / Bank
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                          Pay via UPI QR or bank transfer and enter your Transaction ID.
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={paymentMode === 'offline'}
+                      onClick={() => {
+                        setPaymentMode('offline');
+                        setErrors((prev) => ({
+                          ...prev,
+                          paymentMode: undefined,
+                          transactionId: undefined,
+                        }));
+                      }}
+                      className={`group flex min-h-[76px] items-start gap-3.5 rounded-2xl border p-4 text-left transition-all duration-200 ${
+                        paymentMode === 'offline'
+                          ? 'border-fuchsia-600 bg-fuchsia-50/85 ring-2 ring-fuchsia-500/25 dark:border-[#D946EF] dark:bg-fuchsia-500/10 dark:ring-[#D946EF]/25'
+                          : 'border-slate-300/80 bg-slate-50/80 hover:border-fuchsia-500/50 hover:bg-white dark:border-white/10 dark:bg-[#06070B]/70 dark:hover:border-fuchsia-400/40 dark:hover:bg-[#070E23]'
+                      }`}
+                    >
+                      <div
+                        className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                          paymentMode === 'offline'
+                            ? 'bg-fuchsia-600 text-white dark:bg-[#D946EF] dark:text-white'
+                            : 'bg-slate-200/80 text-slate-600 dark:bg-white/10 dark:text-slate-300'
+                        }`}
+                      >
+                        <Banknote className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                            Offline Payment
+                          </span>
+                          <span className="rounded-full border border-fuchsia-600/25 bg-fuchsia-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-fuchsia-800 dark:border-fuchsia-400/30 dark:text-fuchsia-200">
+                            On-Campus
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                          For registrations completed through offline payment at the college.
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+                  {errors.paymentMode && (
+                    <p className="mt-1.5 text-xs text-rose-700 dark:text-rose-300">{errors.paymentMode}</p>
+                  )}
                 </div>
 
                 {/* Compact Institution + Fee Summary */}
@@ -2295,55 +2413,83 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                 </div>
 
                 <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-12">
-                  {/* Left: Responsive QR Code + UPI ID */}
-                  <div className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-50/95 dark:bg-[#06070B]/85 p-4 text-center sm:p-6 md:col-span-6 lg:col-span-5">
-                    <div className="aspect-square w-full max-w-[176px] rounded-2xl bg-white p-2 ring-1 ring-white/20 sm:max-w-[208px] sm:p-2.5 lg:max-w-[224px]">
-                      <img
-                        src={ASSET_MANIFEST.paymentQr}
-                        alt="DEXUS 2K26 Official UPI QR Code"
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src = ASSET_MANIFEST.paymentQrFallback;
-                        }}
-                        className="h-full w-full select-none rounded-xl object-contain"
-                        loading="lazy"
-                      />
-                    </div>
-
-                    <p className="mt-3 text-[11px] font-medium text-slate-600 dark:text-slate-300 sm:text-xs">
-                      Scan to pay with any UPI app
-                    </p>
-
-                    <div className="mt-3 flex w-full max-w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-300/80 dark:border-white/15 bg-[#0B0E16] px-3 py-2.5 text-left sm:px-3.5">
-                      <div className="min-w-0 flex-1">
-                        <span className="block font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                          UPI ID
-                        </span>
-                        <span className="mt-0.5 block break-all font-mono text-[11px] font-bold leading-snug text-cyan-700 dark:text-cyan-200 sm:text-xs">
-                          {paymentSettings.upiId}
-                        </span>
+                  {/* Left: Responsive QR Code + UPI ID (Online) OR Offline Payment Info */}
+                  {paymentMode === 'online' ? (
+                    <div className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-50/95 dark:bg-[#06070B]/85 p-4 text-center transition-all duration-200 sm:p-6 md:col-span-6 lg:col-span-5">
+                      <div className="aspect-square w-full max-w-[176px] rounded-2xl bg-white p-2 ring-1 ring-white/20 sm:max-w-[208px] sm:p-2.5 lg:max-w-[224px]">
+                        <img
+                          src={ASSET_MANIFEST.paymentQr}
+                          alt="DEXUS 2K26 Official UPI QR Code"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = ASSET_MANIFEST.paymentQrFallback;
+                          }}
+                          className="h-full w-full select-none rounded-xl object-contain"
+                          loading="lazy"
+                        />
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleCopyUpi}
-                        className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg bg-slate-200/75 dark:bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 transition hover:bg-white/15"
-                        title="Copy UPI ID"
-                        aria-label="Copy UPI ID"
-                      >
-                        {copiedUpi ? (
-                          <>
-                            <Check className="h-3.5 w-3.5" />
-                            <span className="hidden sm:inline">Copied</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5" />
-                            <span className="hidden sm:inline">Copy</span>
-                          </>
-                        )}
-                      </button>
+
+                      <p className="mt-3 text-[11px] font-medium text-slate-600 dark:text-slate-300 sm:text-xs">
+                        Scan to pay with any UPI app
+                      </p>
+
+                      <div className="mt-3 flex w-full max-w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-300/80 dark:border-white/15 bg-[#0B0E16] px-3 py-2.5 text-left sm:px-3.5">
+                        <div className="min-w-0 flex-1">
+                          <span className="block font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            UPI ID
+                          </span>
+                          <span className="mt-0.5 block break-all font-mono text-[11px] font-bold leading-snug text-cyan-700 dark:text-cyan-200 sm:text-xs">
+                            {paymentSettings.upiId}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleCopyUpi}
+                          className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg bg-slate-200/75 dark:bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 transition hover:bg-white/15"
+                          title="Copy UPI ID"
+                          aria-label="Copy UPI ID"
+                        >
+                          {copiedUpi ? (
+                            <>
+                              <Check className="h-3.5 w-3.5" />
+                              <span className="hidden sm:inline">Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3.5 w-3.5" />
+                              <span className="hidden sm:inline">Copy</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="flex min-w-0 flex-col justify-center rounded-xl border border-fuchsia-500/25 bg-fuchsia-50/60 p-5 text-left transition-all duration-200 dark:border-fuchsia-400/25 dark:bg-[#0B0E16]/90 sm:p-6 md:col-span-6 lg:col-span-5">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-fuchsia-500/30 bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300">
+                        <Banknote className="h-6 w-6" />
+                      </div>
+                      <h4 className="mt-4 font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+                        On-Campus Offline Payment
+                      </h4>
+                      <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+                        For registrations completed through offline payment at the college.
+                      </p>
+                      <ul className="mt-4 space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+                        <li className="flex items-start gap-2">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-fuchsia-600 dark:text-fuchsia-300" />
+                          <span>Complete the fee payment directly at the college registration desk.</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-fuchsia-600 dark:text-fuchsia-300" />
+                          <span>No UPI Transaction ID is required to submit this registration.</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-fuchsia-600 dark:text-fuchsia-300" />
+                          <span>An organizer will verify and confirm your offline payment at the desk.</span>
+                        </li>
+                      </ul>
+                    </div>
+                  )}
 
                   {/* Right: Payable Amount + Transaction ID + Rules Checkbox */}
                   <div className="flex min-w-0 flex-col justify-between space-y-4 md:col-span-6 lg:col-span-7">
@@ -2353,7 +2499,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                           Final Total Payable
                         </span>
                         <span className="text-xs text-slate-600 dark:text-slate-300">
-                          {eventSummaries.length} event(s) combined
+                          {eventSummaries.length} event(s) combined · {paymentMode === 'offline' ? 'Offline' : 'Online'} Mode
                         </span>
                       </div>
                       <span className="font-display text-3xl font-black text-emerald-700 dark:text-emerald-300 sm:text-4xl">
@@ -2361,9 +2507,17 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                       </span>
                     </div>
 
-                    <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                      {paymentSettings.instructions}
-                    </p>
+                    {paymentMode === 'online' ? (
+                      <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                        {paymentSettings.instructions}
+                      </p>
+                    ) : (
+                      <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                        Submit your team registration now and settle the total amount of{' '}
+                        <strong className="text-slate-900 dark:text-white">₹{grandTotalAmount}</strong>{' '}
+                        at the DEXUS registration counter on campus.
+                      </p>
+                    )}
 
                     <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-100">
                       <div className="flex items-start gap-2">
@@ -2374,28 +2528,53 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                       </div>
                     </div>
 
-                    <div>
-                      <label className="dexus-label" htmlFor="tx-id-input">
-                        UPI Transaction / UTR Reference ID <span className="text-rose-400">*</span>
-                      </label>
-                      <div className="relative">
-                        <Receipt className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
-                        <input
-                          id="tx-id-input"
-                          type="text"
-                          value={transactionId}
-                          onChange={(e) => {
-                            setTransactionId(e.target.value);
-                            setErrors((prev) => ({ ...prev, transactionId: undefined }));
-                          }}
-                          placeholder="e.g., 432890123456 or UPI-REF-12345"
-                          className="dexus-input pl-11 font-mono"
-                        />
+                    {paymentMode === 'online' ? (
+                      <div>
+                        <label className="dexus-label" htmlFor="tx-id-input">
+                          UPI Transaction / UTR Reference ID <span className="text-rose-400">*</span>
+                        </label>
+                        <div className="relative">
+                          <Receipt className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
+                          <input
+                            id="tx-id-input"
+                            type="text"
+                            value={transactionId}
+                            onChange={(e) => {
+                              setTransactionId(e.target.value);
+                              setErrors((prev) => ({ ...prev, transactionId: undefined }));
+                            }}
+                            placeholder="e.g., 432890123456 or UPI-REF-12345"
+                            className="dexus-input min-h-[44px] pl-11 font-mono"
+                          />
+                        </div>
+                        {errors.transactionId && (
+                          <p className="mt-1.5 text-xs text-rose-700 dark:text-rose-300">{errors.transactionId}</p>
+                        )}
                       </div>
-                      {errors.transactionId && (
-                        <p className="mt-1.5 text-xs text-rose-700 dark:text-rose-300">{errors.transactionId}</p>
-                      )}
-                    </div>
+                    ) : (
+                      <div>
+                        <label className="dexus-label" htmlFor="tx-id-input">
+                          Receipt / Reference ID <span className="text-xs font-normal text-slate-500 dark:text-slate-400">(Optional)</span>
+                        </label>
+                        <div className="relative">
+                          <Receipt className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
+                          <input
+                            id="tx-id-input"
+                            type="text"
+                            value={transactionId}
+                            onChange={(e) => {
+                              setTransactionId(e.target.value);
+                              setErrors((prev) => ({ ...prev, transactionId: undefined }));
+                            }}
+                            placeholder="Optional desk receipt number (leave blank if not issued)"
+                            className="dexus-input min-h-[44px] pl-11 font-mono"
+                          />
+                        </div>
+                        {errors.transactionId && (
+                          <p className="mt-1.5 text-xs text-rose-700 dark:text-rose-300">{errors.transactionId}</p>
+                        )}
+                      </div>
+                    )}
 
                     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-300/80 dark:border-white/10 bg-slate-50/95 dark:bg-[#050b1d]/60 p-3 text-xs text-slate-600 dark:text-slate-300">
                       <input
@@ -2408,7 +2587,9 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                         className="mt-0.5 h-4 w-4 rounded border-cyan-400/40 bg-[#050b1d] text-cyan-700 dark:text-[#04D2FD]"
                       />
                       <span>
-                        I confirm that all participant details and the UPI Transaction ID are accurate, and I agree to follow the official DEXUS 2K26 symposium rules.
+                        {paymentMode === 'offline'
+                          ? 'I confirm that all participant details are accurate, our team will complete offline payment at the college, and I agree to follow the official DEXUS 2K26 symposium rules.'
+                          : 'I confirm that all participant details and the UPI Transaction ID are accurate, and I agree to follow the official DEXUS 2K26 symposium rules.'}
                       </span>
                     </label>
                     {errors.acceptedRules && (

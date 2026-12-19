@@ -128,7 +128,8 @@ export default function Confirmation() {
       'Members:',
       membersText,
       `Total Amount      : ₹${record.totalAmount ?? record.registrationFee ?? 200}`,
-      `Transaction ID    : ${record.transactionId}`,
+      `Payment Mode      : ${record.paymentMode === 'offline' ? 'Offline Payment' : 'Online Payment'}`,
+      ...(record.transactionId ? [`Transaction ID    : ${record.transactionId}`] : []),
       `Payment Status    : ${record.paymentStatus}`,
       `Registration Stat : ${record.registrationStatus}`,
       `Event Date        : ${SYMPOSIUM_INFO.posterDateDisplay}`,
@@ -316,7 +317,18 @@ export default function Confirmation() {
                   </p>
                 )}
                 <p>Team Account: <span className="break-all font-mono text-slate-800 dark:text-slate-200">{record.userEmail || record.email}</span></p>
-                <p>Transaction ID: <span className="font-mono text-slate-900 dark:text-white">{record.transactionId}</span></p>
+                <p>
+                  Payment Mode:{' '}
+                  <span className="font-semibold text-slate-900 dark:text-white">
+                    {record.paymentMode === 'offline' ? 'Offline Payment' : 'Online Payment'}
+                  </span>
+                </p>
+                {record.transactionId && (
+                  <p>
+                    {record.paymentMode === 'offline' ? 'Reference ID' : 'Transaction ID'}:{' '}
+                    <span className="font-mono text-slate-900 dark:text-white">{record.transactionId}</span>
+                  </p>
+                )}
               </div>
             </div>
 

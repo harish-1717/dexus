@@ -31,6 +31,7 @@ export function AdminReports({ registrations, lotAllocations = [], colleges, dep
   const [deptFilter, setDeptFilter] = useState('ALL');
   const [eventFilter, setEventFilter] = useState('ALL');
   const [paymentFilter, setPaymentFilter] = useState('ALL');
+  const [paymentModeFilter, setPaymentModeFilter] = useState('ALL');
 
   // Event-wise Participants JSON Export state
   const [selectedJsonEventId, setSelectedJsonEventId] = useState('');
@@ -115,9 +116,13 @@ export function AdminReports({ registrations, lotAllocations = [], colleges, dep
         if (deptFilter !== 'ALL' && r.departmentId !== deptFilter) return false;
         if (eventFilter !== 'ALL' && r.eventId !== eventFilter) return false;
         if (paymentFilter !== 'ALL' && (r.paymentStatus || 'pending') !== paymentFilter) return false;
+        if (paymentModeFilter !== 'ALL') {
+          const mode = String(r.paymentMode || '').trim().toLowerCase() === 'offline' ? 'offline' : 'online';
+          if (mode !== paymentModeFilter) return false;
+        }
         return true;
       });
-  }, [registrations, lotByKey, collegeFilter, deptFilter, eventFilter, paymentFilter]);
+  }, [registrations, lotByKey, collegeFilter, deptFilter, eventFilter, paymentFilter, paymentModeFilter]);
 
   const exportMode = reportType === 'participants' || reportType === 'college' || reportType === 'department'
     ? 'participants'
@@ -133,7 +138,7 @@ export function AdminReports({ registrations, lotAllocations = [], colleges, dep
           Select filters and export filtered registration or participant data to CSV or Excel.
         </p>
 
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
           <div>
             <label className="dexus-label">Report Type</label>
             <select
@@ -208,6 +213,19 @@ export function AdminReports({ registrations, lotAllocations = [], colleges, dep
               <option value="pending">Pending</option>
               <option value="verified">Verified</option>
               <option value="rejected">Rejected</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="dexus-label">Payment Mode</label>
+            <select
+              value={paymentModeFilter}
+              onChange={(e) => setPaymentModeFilter(e.target.value)}
+              className="dexus-input text-xs"
+            >
+              <option value="ALL">All Modes</option>
+              <option value="online">Online Payments</option>
+              <option value="offline">Offline Payments</option>
             </select>
           </div>
         </div>

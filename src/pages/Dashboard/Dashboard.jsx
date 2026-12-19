@@ -496,7 +496,20 @@ export default function Dashboard() {
                     <CreditCard className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
                     <span>
                       ₹{reg.totalAmount ?? reg.registrationFee ?? 200} ·{' '}
-                      <span className="font-mono text-xs text-slate-900 dark:text-white">{reg.transactionId}</span>
+                      {reg.paymentMode === 'offline' ? (
+                        <span className="font-semibold text-fuchsia-700 dark:text-fuchsia-300">
+                          Offline Payment
+                          {reg.transactionId ? (
+                            <span className="ml-1 font-mono text-xs font-normal text-slate-700 dark:text-slate-200">
+                              ({reg.transactionId})
+                            </span>
+                          ) : null}
+                        </span>
+                      ) : (
+                        <span className="font-mono text-xs text-slate-900 dark:text-white">
+                          {reg.transactionId || 'Online Payment'}
+                        </span>
+                      )}
                     </span>
                   </div>
                   {(teamAllocation?.lotName || reg.lotName) && (

@@ -79,6 +79,7 @@ export default function AdminRegistrations({
   const [lotFilter, setLotFilter] = useState('ALL');
   const [eventFilter, setEventFilter] = useState('ALL');
   const [paymentFilter, setPaymentFilter] = useState('ALL');
+  const [paymentModeFilter, setPaymentModeFilter] = useState('ALL');
   const [regStatusFilter, setRegStatusFilter] = useState('ALL');
   const [sortBy, setSortBy] = useState('default');
   const [sortAsc, setSortAsc] = useState(true);
@@ -184,6 +185,10 @@ export default function AdminRegistrations({
       const matchesEvent = eventFilter === 'ALL' || r.eventId === eventFilter;
       const matchesPay =
         paymentFilter === 'ALL' || (r.paymentStatus || 'pending').toLowerCase() === paymentFilter;
+      const regPaymentMode =
+        String(r.paymentMode || '').trim().toLowerCase() === 'offline' ? 'offline' : 'online';
+      const matchesPaymentMode =
+        paymentModeFilter === 'ALL' || regPaymentMode === paymentModeFilter;
       const matchesReg =
         regStatusFilter === 'ALL' ||
         (r.registrationStatus || 'pending').toLowerCase() === regStatusFilter;
@@ -196,6 +201,7 @@ export default function AdminRegistrations({
         matchesLot &&
         matchesEvent &&
         matchesPay &&
+        matchesPaymentMode &&
         matchesReg
       );
     });
@@ -236,6 +242,7 @@ export default function AdminRegistrations({
     lotFilter,
     eventFilter,
     paymentFilter,
+    paymentModeFilter,
     regStatusFilter,
     sortBy,
     sortAsc,
@@ -273,10 +280,17 @@ export default function AdminRegistrations({
       }
       deptGroup.count += 1;
 
-      const txKey = r.transactionId || 'NO-TX-ID';
+      const isOffline = String(r.paymentMode || '').trim().toLowerCase() === 'offline';
+      const txKey = isOffline
+        ? r.transactionId
+          ? `OFFLINE::${r.transactionId}`
+          : 'OFFLINE::NO-REF'
+        : r.transactionId || 'ONLINE::NO-TX-ID';
       if (!deptGroup.transactions.has(txKey)) {
         deptGroup.transactions.set(txKey, {
-          transactionId: txKey,
+          txKey,
+          paymentMode: isOffline ? 'offline' : 'online',
+          transactionId: r.transactionId || null,
           totalAmount: 0,
           items: [],
         });
@@ -536,29 +550,62 @@ export default function AdminRegistrations({
           </AdminTd>
 
           <AdminTd>
-            <div className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-cyan-400/25 bg-[#050b1d] px-2.5 py-1 font-mono text-xs font-bold text-cyan-700 dark:text-[#40F0FF]">
-              <span
-                title={r.transactionId || undefined}
-                className="min-w-0 truncate"
-              >
-                {r.transactionId || '—'}
-              </span>
-              {r.transactionId && (
-                <button
-                  type="button"
-                  onClick={() => handleCopyTx(r.transactionId)}
-                  className="shrink-0 text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
-                  title="Copy Transaction ID"
-                  aria-label="Copy Transaction ID"
-                >
-                  {copiedTx === r.transactionId ? (
-                    <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-300" />
-                  ) : (
-                    <Copy className="h-3 w-3" />
+            {String(r.paymentMode || '').trim().toLowerCase() === 'offline' ? (
+              <div className="flex flex-col items-start gap-1">
+                <span className="inline-flex items-center gap-1 rounded-full border border-fuchsia-500/35 bg-fuchsia-500/15 px-2.5 py-0.5 text-[11px] font-bold text-fuchsia-700 dark:text-fuchsia-200">
+                  Offline Payment
+                </span>
+                {r.transactionId ? (
+                  <div className="inline-flex max-w-full items-center gap-1.5 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                    <span title={r.transactionId} className="min-w-0 truncate">
+                      {r.transactionId}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyTx(r.transactionId)}
+                      className="shrink-0 text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                      title="Copy Reference ID"
+                      aria-label="Copy Reference ID"
+                    >
+                      {copiedTx === r.transactionId ? (
+                        <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-300" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <div className="flex flex-col items-start gap-1">
+                <span className="inline-flex items-center rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-800 dark:text-cyan-200">
+                  Online
+                </span>
+                <div className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-cyan-400/25 bg-[#050b1d] px-2.5 py-1 font-mono text-xs font-bold text-cyan-700 dark:text-[#40F0FF]">
+                  <span
+                    title={r.transactionId || undefined}
+                    className="min-w-0 truncate"
+                  >
+                    {r.transactionId || '—'}
+                  </span>
+                  {r.transactionId && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopyTx(r.transactionId)}
+                      className="shrink-0 text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                      title="Copy Transaction ID"
+                      aria-label="Copy Transaction ID"
+                    >
+                      {copiedTx === r.transactionId ? (
+                        <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-300" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
+                    </button>
                   )}
-                </button>
-              )}
-            </div>
+                </div>
+              </div>
+            )}
           </AdminTd>
 
           <AdminTd align="right">
@@ -618,7 +665,7 @@ export default function AdminRegistrations({
     <div className="w-full space-y-5">
       {/* Search, Transaction ID Filter, Lot Filter & View Switcher */}
       <div className="dexus-glass w-full rounded-3xl p-5">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-8">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
             <input
@@ -729,6 +776,20 @@ export default function AdminRegistrations({
                 {s === 'verified' ? 'confirmed' : s}
               </option>
             ))}
+          </select>
+
+          <select
+            value={paymentModeFilter}
+            onChange={(e) => {
+              setPaymentModeFilter(e.target.value);
+              setPage(1);
+            }}
+            className="dexus-input text-xs"
+            aria-label="Filter by Payment Mode"
+          >
+            <option value="ALL">All Payment Modes</option>
+            <option value="online">Online Payments</option>
+            <option value="offline">Offline Payments</option>
           </select>
         </div>
 
@@ -883,7 +944,7 @@ export default function AdminRegistrations({
                       {/* Level 3: Transaction IDs */}
                       <div className="space-y-4">
                         {dept.transactions.map((tx) => {
-                          const txGroupKey = `${col.collegeName}-${dept.departmentName}-${tx.transactionId}`;
+                          const txGroupKey = `${col.collegeName}-${dept.departmentName}-${tx.txKey}`;
                           const hasPending = tx.items.some((i) => i.paymentStatus !== 'verified');
                           return (
                             <AdminTableContainer
@@ -892,25 +953,58 @@ export default function AdminRegistrations({
                               header={
                                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300/80 dark:border-white/10 bg-white/95 dark:bg-[#070E23]/90 px-4 py-3">
                                   <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:gap-3">
-                                    <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                      Transaction ID:
-                                    </span>
-                                    <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-bold text-cyan-700 dark:text-[#40F0FF]">
-                                      <span className="truncate">{tx.transactionId}</span>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleCopyTx(tx.transactionId)}
-                                        className="shrink-0 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
-                                        title="Copy Transaction ID"
-                                        aria-label="Copy Transaction ID"
-                                      >
-                                        {copiedTx === tx.transactionId ? (
-                                          <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300" />
-                                        ) : (
-                                          <Copy className="h-3.5 w-3.5" />
+                                    {tx.paymentMode === 'offline' ? (
+                                      <>
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-500/35 bg-fuchsia-500/15 px-3 py-1 text-xs font-bold text-fuchsia-700 dark:text-fuchsia-200">
+                                          Offline Payment
+                                        </span>
+                                        {tx.transactionId && (
+                                          <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-fuchsia-400/30 bg-fuchsia-400/10 px-3 py-1 font-mono text-xs font-bold text-fuchsia-700 dark:text-fuchsia-200">
+                                            <span className="truncate">{tx.transactionId}</span>
+                                            <button
+                                              type="button"
+                                              onClick={() => handleCopyTx(tx.transactionId)}
+                                              className="shrink-0 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
+                                              title="Copy Reference ID"
+                                              aria-label="Copy Reference ID"
+                                            >
+                                              {copiedTx === tx.transactionId ? (
+                                                <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300" />
+                                              ) : (
+                                                <Copy className="h-3.5 w-3.5" />
+                                              )}
+                                            </button>
+                                          </span>
                                         )}
-                                      </button>
-                                    </span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <span className="inline-flex items-center rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-800 dark:text-cyan-200">
+                                          Online
+                                        </span>
+                                        <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                          Transaction ID:
+                                        </span>
+                                        <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3 py-1 font-mono text-xs font-bold text-cyan-700 dark:text-[#40F0FF]">
+                                          <span className="truncate">{tx.transactionId || '—'}</span>
+                                          {tx.transactionId && (
+                                            <button
+                                              type="button"
+                                              onClick={() => handleCopyTx(tx.transactionId)}
+                                              className="shrink-0 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
+                                              title="Copy Transaction ID"
+                                              aria-label="Copy Transaction ID"
+                                            >
+                                              {copiedTx === tx.transactionId ? (
+                                                <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300" />
+                                              ) : (
+                                                <Copy className="h-3.5 w-3.5" />
+                                              )}
+                                            </button>
+                                          )}
+                                        </span>
+                                      </>
+                                    )}
                                     <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                                       Batch Total: ₹{tx.totalAmount}
                                     </span>
@@ -1048,7 +1142,20 @@ export default function AdminRegistrations({
                 <p><span className="text-slate-500 dark:text-slate-400">Amount:</span> <strong className="text-emerald-700 dark:text-emerald-300">₹{activeReg.totalAmount ?? activeReg.registrationFee}</strong></p>
                 <p><span className="text-slate-500 dark:text-slate-400">Lot Name:</span> <strong className="font-mono text-cyan-700 dark:text-cyan-300">{activeReg._resolvedLotName || 'Not Assigned'}</strong></p>
                 <p><span className="text-slate-500 dark:text-slate-400">Team Name:</span> <strong className="text-slate-900 dark:text-white">{activeReg.teamName || '—'}</strong></p>
-                <p className="sm:col-span-2"><span className="text-slate-500 dark:text-slate-400">Transaction ID:</span> <span className="font-mono font-bold text-cyan-700 dark:text-[#40F0FF]">{activeReg.transactionId}</span></p>
+                <p>
+                  <span className="text-slate-500 dark:text-slate-400">Payment Mode:</span>{' '}
+                  <strong className={String(activeReg.paymentMode || '').toLowerCase() === 'offline' ? 'text-fuchsia-700 dark:text-fuchsia-300' : 'text-cyan-700 dark:text-[#40F0FF]'}>
+                    {String(activeReg.paymentMode || '').toLowerCase() === 'offline' ? 'Offline Payment' : 'Online Payment'}
+                  </strong>
+                </p>
+                <p>
+                  <span className="text-slate-500 dark:text-slate-400">Transaction ID:</span>{' '}
+                  <span className="font-mono font-bold text-cyan-700 dark:text-[#40F0FF]">
+                    {String(activeReg.paymentMode || '').toLowerCase() === 'offline'
+                      ? activeReg.transactionId || 'Offline Payment'
+                      : activeReg.transactionId || '—'}
+                  </span>
+                </p>
               </div>
 
               <div className="mt-4 rounded-2xl border border-slate-300/80 dark:border-white/10 bg-slate-50/95 dark:bg-[#050b1d]/80 p-4">

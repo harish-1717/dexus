@@ -20,13 +20,14 @@ describe('DEXUS 7 Events Details & Enquiry Contacts', () => {
     });
   });
 
-  it('upgrades legacy DIGITAL DETECTIVES Firestore doc to TREASURE HUNT with mobile/QR instructions', () => {
+  it('keeps DIGITAL DETECTIVES as official name and Treasure Hunt as alternateName with mobile/QR instructions', () => {
     const normalized = normalizeEvent({
       id: 'digital-detectives',
-      name: 'DIGITAL DETECTIVES',
+      name: 'TREASURE HUNT',
       rules: ['Old rule'],
     });
-    expect(normalized.name).toBe('TREASURE HUNT');
+    expect(normalized.name).toBe('DIGITAL DETECTIVES');
+    expect(normalized.alternativeName).toBe('Treasure Hunt');
     expect(normalized.bringRequirement?.badge).toMatch(/1 Phone/i);
     expect(normalized.instructions).toEqual([
       'Bring your mobile phone for QR code scanning.',

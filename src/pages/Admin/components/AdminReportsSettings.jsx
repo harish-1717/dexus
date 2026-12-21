@@ -10,13 +10,18 @@ import {
   AlertCircle,
   AlertTriangle,
   Sparkles,
+  Users,
+  Trophy,
 } from 'lucide-react';
 import { exportRegistrationsCsv, exportRegistrationsExcel } from '../../../utils/csvExport';
 import {
   downloadEventParticipantsJson,
   formatEventExportFilename,
 } from '../../../utils/eventParticipantsExport';
+import { downloadJsonFile } from '../../../utils/adminJsonExports';
 import {
+  exportAllParticipantsJsonAdmin,
+  exportAllWinnersRunnersJsonAdmin,
   exportEventParticipantsJsonAdmin,
   updatePaymentSettingsAdmin,
 } from '../../../services/adminService';
@@ -38,6 +43,16 @@ export function AdminReports({ registrations, lotAllocations = [], colleges, dep
   const [jsonExportBusy, setJsonExportBusy] = useState(false);
   const [jsonExportError, setJsonExportError] = useState('');
   const [jsonExportResult, setJsonExportResult] = useState(null);
+
+  // Data Exports: All Participants (JSON)
+  const [allParticipantsBusy, setAllParticipantsBusy] = useState(false);
+  const [allParticipantsError, setAllParticipantsError] = useState('');
+  const [allParticipantsResult, setAllParticipantsResult] = useState(null);
+
+  // Data Exports: Winners & Runners (JSON)
+  const [allResultsBusy, setAllResultsBusy] = useState(false);
+  const [allResultsError, setAllResultsError] = useState('');
+  const [allResultsResult, setAllResultsResult] = useState(null);
 
   const eventSelectOptions = useMemo(
     () =>
@@ -85,6 +100,75 @@ export function AdminReports({ registrations, lotAllocations = [], colleges, dep
       );
     } finally {
       setJsonExportBusy(false);
+    }
+  };
+
+  const handleDownloadAllParticipantsJson = async () => {
+    if (allParticipantsBusy) return;
+    setAllParticipantsError('');
+    setAllParticipantsResult(null);
+    setAllParticipantsBusy(true);
+    try {
+      const payload = await exportAllParticipantsJsonAdmin();
+      const filename = 'dexus-all-participants.json';
+      downloadJsonFile(payload, filename);
+
+      const totalColleges = payload.colleges.length;
+      const totalDepartments = payload.colleges.reduce(
+        (sum, c) => sum + (c.departments?.length || 0),
+        0
+      );
+      const totalStudents = payload.colleges.reduce(
+        (sum, c) =>
+          sum +
+          (c.departments || []).reduce((dSum, d) => dSum + (d.students?.length || 0), 0),
+        0
+      );
+      setAllParticipantsResult({
+        filename,
+        totalColleges,
+        totalDepartments,
+        totalStudents,
+      });
+    } catch (err) {
+      setAllParticipantsError(
+        err?.message || 'Failed to retrieve and export all registered participants.'
+      );
+    } finally {
+      setAllParticipantsBusy(false);
+    }
+  };
+
+  const handleDownloadAllWinnersRunnersJson = async () => {
+    if (allResultsBusy) return;
+    setAllResultsError('');
+    setAllResultsResult(null);
+    setAllResultsBusy(true);
+    try {
+      const payload = await exportAllWinnersRunnersJsonAdmin();
+      const filename = 'dexus-all-winners-runners.json';
+      downloadJsonFile(payload, filename);
+
+      const totalWinners = payload.events.reduce(
+        (sum, ev) => sum + (ev.winners?.length || 0),
+        0
+      );
+      const totalRunnersUp = payload.events.reduce(
+        (sum, ev) => sum + (ev.runnersUp?.length || 0),
+        0
+      );
+      setAllResultsResult({
+        filename,
+        totalEvents: payload.events.length,
+        totalWinners,
+        totalRunnersUp,
+      });
+    } catch (err) {
+      setAllResultsError(
+        err?.message || 'Failed to retrieve and export event winners and runners-up.'
+      );
+    } finally {
+      setAllResultsBusy(false);
     }
   };
 
@@ -378,6 +462,140 @@ export function AdminReports({ registrations, lotAllocations = [], colleges, dep
             )}
           </div>
         )}
+      </div>
+
+      {/* Data Exports Section */}
+      <div className="space-y-4">
+        <div className="px-1">
+          <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+            Data Exports
+          </h3>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+            Read-only JSON exports generated in your browser directly from live Firestore records.
+          </p>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* Card 1: All Participants */}
+          <div className="dexus-glass flex flex-col justify-between rounded-3xl p-5 sm:p-6">
+            <div>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h4 className="flex items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+                  <Users className="h-5 w-5 shrink-0 text-cyan-700 dark:text-[#04D2FD]" />
+                  <span>All Participants</span>
+                </h4>
+                <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-cyan-700 dark:text-cyan-200">
+                  dexus-all-participants.json
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Export all registered participants grouped by college, department and student across all seven events.
+              </p>
+            </div>
+
+            <div className="mt-5 space-y-3">
+              <button
+                type="button"
+                disabled={allParticipantsBusy}
+                onClick={handleDownloadAllParticipantsJson}
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-5 py-2.5 text-xs font-bold text-cyan-800 transition hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-cyan-400/35 dark:bg-cyan-400/10 dark:text-[#40F0FF] dark:hover:bg-cyan-400/20 sm:text-sm"
+              >
+                {allParticipantsBusy ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Retrieving &amp; Exporting...</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-4 w-4" />
+                    <span>Download Participants JSON</span>
+                  </>
+                )}
+              </button>
+
+              {allParticipantsError && (
+                <div className="flex items-start gap-2.5 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-200">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700 dark:text-rose-300" />
+                  <span className="min-w-0 break-words leading-relaxed">{allParticipantsError}</span>
+                </div>
+              )}
+
+              {allParticipantsResult && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-200">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
+                    <span className="min-w-0 break-words">
+                      Downloaded <strong className="font-mono text-slate-900 dark:text-white">{allParticipantsResult.filename}</strong>
+                    </span>
+                  </div>
+                  <span className="shrink-0 font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                    {allParticipantsResult.totalColleges} College(s) · {allParticipantsResult.totalDepartments} Dept(s) · {allParticipantsResult.totalStudents} Student(s)
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Card 2: Winners & Runners */}
+          <div className="dexus-glass flex flex-col justify-between rounded-3xl p-5 sm:p-6">
+            <div>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h4 className="flex items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+                  <Trophy className="h-5 w-5 shrink-0 text-fuchsia-700 dark:text-[#D946EF]" />
+                  <span>Winners &amp; Runners</span>
+                </h4>
+                <span className="rounded-full border border-fuchsia-400/30 bg-fuchsia-400/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-fuchsia-700 dark:text-fuchsia-200">
+                  dexus-all-winners-runners.json
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Export all event winners and runners-up with their individual college and department details.
+              </p>
+            </div>
+
+            <div className="mt-5 space-y-3">
+              <button
+                type="button"
+                disabled={allResultsBusy}
+                onClick={handleDownloadAllWinnersRunnersJson}
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] to-[#D946EF] px-5 py-2.5 text-xs font-bold text-slate-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:text-white sm:text-sm"
+              >
+                {allResultsBusy ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Retrieving &amp; Exporting...</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-4 w-4" />
+                    <span>Download Results JSON</span>
+                  </>
+                )}
+              </button>
+
+              {allResultsError && (
+                <div className="flex items-start gap-2.5 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-200">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700 dark:text-rose-300" />
+                  <span className="min-w-0 break-words leading-relaxed">{allResultsError}</span>
+                </div>
+              )}
+
+              {allResultsResult && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-200">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
+                    <span className="min-w-0 break-words">
+                      Downloaded <strong className="font-mono text-slate-900 dark:text-white">{allResultsResult.filename}</strong>
+                    </span>
+                  </div>
+                  <span className="shrink-0 font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                    {allResultsResult.totalEvents} Events · {allResultsResult.totalWinners} Winner(s) · {allResultsResult.totalRunnersUp} Runner(s)-up
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

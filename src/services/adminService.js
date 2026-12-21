@@ -30,6 +30,10 @@ import {
 import { app, auth } from '../firebase/firebase';
 import { checkIsAdmin } from '../firebase/auth';
 import { buildEventParticipantsExport } from '../utils/eventParticipantsExport';
+import {
+  buildAllParticipantsExport,
+  buildAllWinnersRunnersExport,
+} from '../utils/adminJsonExports';
 
 const USE_ADMIN_API = import.meta.env.VITE_USE_ADMIN_API === 'true';
 
@@ -201,6 +205,66 @@ export async function fetchResultsDashboardDataAdmin() {
     warning: errors.length > 0 ? errors.join(' | ') : '',
     fetchedAt: new Date().toISOString(),
   };
+}
+
+/**
+ * Strictly read-only admin export of all active registered participants
+ * grouped by College -> Department -> Students across the 7 official DEXUS events.
+ */
+export async function exportAllParticipantsJsonAdmin() {
+  const currentUser = auth?.currentUser;
+  if (!currentUser) {
+    throw new Error('Administrator sign-in is required to export participants.');
+  }
+  const authorized = await checkIsAdmin(currentUser);
+  if (!authorized) {
+    throw new Error('Unauthorized: only approved DEXUS administrators may export participant data.');
+  }
+
+  const [registrations, students, colleges, departments] = await Promise.all([
+    fetchAllRegistrationsAdmin(),
+    fetchAllStudentsAdmin(),
+    fetchAllCollegesAdmin(),
+    fetchAllDepartmentsAdmin(),
+  ]);
+
+  return buildAllParticipantsExport({
+    registrations,
+    students,
+    colleges,
+    departments,
+  });
+}
+
+/**
+ * Strictly read-only admin export of all event winners and runners-up
+ * across the 7 official DEXUS events.
+ */
+export async function exportAllWinnersRunnersJsonAdmin() {
+  const currentUser = auth?.currentUser;
+  if (!currentUser) {
+    throw new Error('Administrator sign-in is required to export event results.');
+  }
+  const authorized = await checkIsAdmin(currentUser);
+  if (!authorized) {
+    throw new Error('Unauthorized: only approved DEXUS administrators may export event results.');
+  }
+
+  const [summaries, results, registrations, lotOverview, students] = await Promise.all([
+    fetchEventResultSummariesAdmin(),
+    fetchEventResultsAdmin(),
+    fetchAllRegistrationsAdmin(),
+    fetchGlobalLotOverviewAdmin().catch(() => ({ allocations: [] })),
+    fetchAllStudentsAdmin(),
+  ]);
+
+  return buildAllWinnersRunnersExport({
+    summaries,
+    results,
+    registrations,
+    lotAllocations: lotOverview?.allocations || [],
+    students,
+  });
 }
 
 export {

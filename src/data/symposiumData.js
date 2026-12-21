@@ -163,7 +163,8 @@ export const EVENT_ENQUIRY_CONTACTS = ['8838776711', '7904907825'];
 export const EVENT_RICH_DETAILS = {
   'digital-detectives': {
     id: 'digital-detectives',
-    name: 'TREASURE HUNT',
+    name: 'DIGITAL DETECTIVES',
+    alternativeName: 'Treasure Hunt',
     subCategory: 'QR Clue Hunt & Mystery',
     participationType: 'Team Event (3 Members)',
     modeBadge: 'Team · 3 Members',
@@ -386,7 +387,8 @@ export const EVENTS = [
   },
   {
     id: 'digital-detectives',
-    name: 'TREASURE HUNT',
+    name: 'DIGITAL DETECTIVES',
+    alternativeName: 'Treasure Hunt',
     category: 'QR Clue Hunt & Mystery',
     subCategory: 'QR Clue Hunt & Mystery',
     participationType: 'Team Event (3 Members)',
@@ -585,7 +587,8 @@ export const DEFAULT_EVENTS_SEED = [
   },
   {
     id: 'digital-detectives',
-    name: 'TREASURE HUNT',
+    name: 'DIGITAL DETECTIVES',
+    alternativeName: 'Treasure Hunt',
     category: 'Non-Technical',
     subCategory: 'QR Clue Hunt & Mystery',
     description:

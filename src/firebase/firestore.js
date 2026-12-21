@@ -364,12 +364,12 @@ export function normalizeEvent(docSnap) {
   const minMembers = Math.max(1, Number(data.minMembers ?? seedFallback.minMembers) || 1);
   const maxMembers = Math.max(minMembers, Number(data.maxMembers ?? seedFallback.maxMembers) || 1);
 
-  // Preserve custom admin renames while upgrading the legacy DIGITAL DETECTIVES label to TREASURE HUNT
+  // Preserve custom admin renames while keeping DIGITAL DETECTIVES as official name (with Treasure Hunt as alternateName)
   const rawName = String(data.name || '').trim();
-  const isLegacyTreasureHuntAlias =
-    id === 'digital-detectives' && rawName.toUpperCase() === 'DIGITAL DETECTIVES';
+  const isTreasureHuntAlias =
+    id === 'digital-detectives' && rawName.toUpperCase() === 'TREASURE HUNT';
   const resolvedName =
-    (!rawName || isLegacyTreasureHuntAlias ? richDetails.name || seedFallback.name : rawName) ||
+    (!rawName || isTreasureHuntAlias ? richDetails.name || seedFallback.name : rawName) ||
     'Untitled Event';
 
   const modeBadge =

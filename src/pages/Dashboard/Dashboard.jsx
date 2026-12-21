@@ -32,6 +32,7 @@ import IdentityRevealModal from '../../components/IdentityReveal/IdentityRevealM
 import TeamAuthPanel from '../../components/TeamAuthPanel/TeamAuthPanel';
 import LotEmblem from '../../components/LotEmblem/LotEmblem';
 import EditParticipantsModal from '../../components/EditParticipantsModal/EditParticipantsModal';
+import EventScheduleSection from '../../components/EventSchedule/EventScheduleSection';
 
 function StatusBadge({ type, status }) {
   const s = (status || 'pending').toLowerCase();
@@ -579,6 +580,16 @@ export default function Dashboard() {
           ))}
         </motion.div>
       )}
+
+      {/* Official Event Timing & Venue Schedule (Authenticated Users Only) */}
+      <motion.div
+        variants={fadeUp}
+        initial="hidden"
+        animate="visible"
+        className="mt-14 border-t border-slate-900/[0.1] pt-10 dark:border-white/10"
+      >
+        <EventScheduleSection />
+      </motion.div>
 
       {/* Remaining Available Events Strip */}
       {remainingEvents.length > 0 && (

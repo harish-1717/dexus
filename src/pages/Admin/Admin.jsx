@@ -16,6 +16,7 @@ import {
   Menu,
   X,
   Trophy,
+  CalendarClock,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import ThemeToggle from '../../components/ThemeToggle/ThemeToggle';
@@ -37,6 +38,7 @@ import AdminParticipants from './components/AdminParticipants';
 import AdminPdfExport from './components/AdminPdfExport';
 import { AdminReports } from './components/AdminReportsSettings';
 import AdminResultsSection from './components/results/AdminResultsSection';
+import EventScheduleSection from '../../components/EventSchedule/EventScheduleSection';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -44,6 +46,7 @@ const TABS = [
   { id: 'lots', label: 'Lot Arena', icon: Shield },
   { id: 'participants', label: 'Participants', icon: Users },
   { id: 'results', label: 'Results & Rankings', icon: Trophy },
+  { id: 'schedule', label: 'Event Schedule', icon: CalendarClock },
   { id: 'pdf-export', label: 'PDF Export', icon: FileText },
   { id: 'reports', label: 'Reports & Export', icon: FileSpreadsheet },
 ];
@@ -468,6 +471,11 @@ export default function Admin() {
                     resultsFetchedAt={resultsData.fetchedAt}
                     onRefreshResults={loadResultsData}
                   />
+                )}
+                {activeTab === 'schedule' && (
+                  <div className="dexus-glass rounded-3xl p-5 sm:p-6">
+                    <EventScheduleSection />
+                  </div>
                 )}
                 {activeTab === 'pdf-export' && (
                   <AdminPdfExport

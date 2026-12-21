@@ -91,8 +91,12 @@ describe('DEXUS 7 Events Details & Enquiry Contacts', () => {
       'The Perfect World',
     ]);
     expect(aiDir.rules).toHaveLength(6);
-    expect(aiDir.rules[4]).toBe('Final video duration must not exceed 90 seconds.');
-    expect(aiDir.rules[5]).toBe('The completed video must be submitted on or before 20.12.2026.');
+    expect(aiDir.rules[4]).toBe(
+      'Video Creation: Participants must create an original AI-powered short video (maximum duration: 90 seconds) based on the official symposium topics.'
+    );
+    expect(aiDir.rules[5]).toBe(
+      'On-Spot Evaluation: Participants must bring their completed video for on-the-spot evaluation by the judging panel on 23 October 2026. No prior video submission is required.'
+    );
     expect(aiDir.enquiries).toEqual(['8838776711', '7904907825']);
   });
 });

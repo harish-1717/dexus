@@ -393,14 +393,24 @@ export function normalizeEvent(docSnap) {
 
   // Ensure updated official descriptions/instructions surface cleanly even if Firestore holds pre-update seed docs
   const isRichManagedNonDirector = Boolean(richDetails.id && id !== 'ai-director');
+  const hasStaleDirectorDeadline =
+    id === 'ai-director' &&
+    (String(data.description || data.shortDescription || '').includes('20.12.2026') ||
+      (Array.isArray(data.rules) && data.rules.some((r) => String(r).includes('20.12.2026'))));
   const resolvedShortDescription = isRichManagedNonDirector
     ? richDetails.shortDescription || seedFallback.description || data.shortDescription || data.description || ''
+    : hasStaleDirectorDeadline
+    ? metaFallback.shortDescription || seedFallback.description || ''
     : data.shortDescription || data.description || seedFallback.description || '';
   const resolvedDescription = isRichManagedNonDirector
     ? richDetails.shortDescription || seedFallback.description || data.description || ''
+    : hasStaleDirectorDeadline
+    ? metaFallback.shortDescription || seedFallback.description || ''
     : data.description || data.shortDescription || seedFallback.description || '';
   const resolvedRules = isRichManagedNonDirector
     ? metaFallback.rules || seedFallback.rules || data.rules || []
+    : hasStaleDirectorDeadline
+    ? metaFallback.rules || seedFallback.rules || []
     : Array.isArray(data.rules) && data.rules.length > 0
     ? data.rules
     : seedFallback.rules || [];

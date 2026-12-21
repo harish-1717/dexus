@@ -483,20 +483,20 @@ export const EVENTS = [
     participationType: 'Individual Participation Only',
     modeBadge: 'Individual',
     duration: 'Max 90 Seconds',
-    teamSizeNote: 'Individual participation only · Pre-submission deadline: 20.12.2026',
+    teamSizeNote: 'Individual participation only',
     accentColor: '#FF2A4B',
     secondaryColor: '#04D2FD',
     image: '/assets/ai-director-logo.webp',
     fallbackImage: '/assets/ai-director-logo.png',
     shortDescription:
-      'Direct and generate an original AI-powered short video under 90 seconds on official symposium topics — submit on or before 20.12.2026.',
+      'Direct and generate an original AI-powered short video (maximum duration: 90 seconds) based on the official symposium topics — bring your completed video for on-the-spot evaluation on 23 October 2026.',
     rules: [
       'Individual Participation Only.',
       'Participants must follow any one of the official topics listed below.',
       'Generate the video using AI Tools.',
       'Pre-existing and downloaded movie clips are prohibited.',
-      'Final video duration must not exceed 90 seconds.',
-      'The completed video must be submitted on or before 20.12.2026.',
+      'Video Creation: Participants must create an original AI-powered short video (maximum duration: 90 seconds) based on the official symposium topics.',
+      'On-Spot Evaluation: Participants must bring their completed video for on-the-spot evaluation by the judging panel on 23 October 2026. No prior video submission is required.',
     ],
     topics: [
       'Earth was Never Home.',
@@ -504,7 +504,7 @@ export const EVENTS = [
       'When AI Learned to Dream.',
       'The Perfect World',
     ],
-    highlights: ['AI Video Tools', 'Max 90 Seconds', 'Submit by 20.12.2026'],
+    highlights: ['AI Video Tools', 'Max 90 Seconds', 'On-Spot Evaluation'],
     enquiries: EVENT_ENQUIRY_CONTACTS,
   },
 ];
@@ -681,7 +681,7 @@ export const DEFAULT_EVENTS_SEED = [
     subCategory: 'AI Video Creation',
     duration: 'Max 90 Seconds',
     description:
-      'Direct and generate an original AI-powered short video under 90 seconds on official symposium topics — submit on or before 20.12.2026.',
+      'Direct and generate an original AI-powered short video (maximum duration: 90 seconds) based on the official symposium topics — bring your completed video for on-the-spot evaluation on 23 October 2026.',
     registrationFee: 200,
     pricingModel: 'per_person',
     teamBased: false,
@@ -697,8 +697,8 @@ export const DEFAULT_EVENTS_SEED = [
       'Participants must follow the official topics: Earth was Never Home, The Last Human, When AI Learned to Dream, The Perfect World.',
       'Generate the video using AI Tools.',
       'Pre-existing and downloaded movie clips are prohibited.',
-      'Final video duration must not exceed 90 seconds.',
-      'The completed video must be submitted on or before 20.12.2026.',
+      'Video Creation: Participants must create an original AI-powered short video (maximum duration: 90 seconds) based on the official symposium topics.',
+      'On-Spot Evaluation: Participants must bring their completed video for on-the-spot evaluation by the judging panel on 23 October 2026. No prior video submission is required.',
     ],
     topics: [
       'Earth was Never Home.',
@@ -706,7 +706,7 @@ export const DEFAULT_EVENTS_SEED = [
       'When AI Learned to Dream.',
       'The Perfect World',
     ],
-    highlights: ['AI Video Tools', 'Max 90 Seconds', 'Submit by 20.12.2026'],
+    highlights: ['AI Video Tools', 'Max 90 Seconds', 'On-Spot Evaluation'],
   },
 ];
 

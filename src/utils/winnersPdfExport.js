@@ -176,32 +176,34 @@ export function createAllWinnersPdfDoc({
     const bodyRows = [
       ...ev.winners.map((w) => [
         'First Prize',
+        safeCellText(w.teamName),
         safeCellText(w.name),
         safeCellText(w.department),
         safeCellText(w.college),
       ]),
       ...ev.runnersUp.map((r) => [
         'Second Prize',
+        safeCellText(r.teamName),
         safeCellText(r.name),
         safeCellText(r.department),
         safeCellText(r.college),
       ]),
     ];
 
-    // Fixed column widths summing strictly to usableWidth (182mm): 30 + 46 + 48 + 58 = 182
+    // Fixed column widths summing strictly to usableWidth (182mm): 24 + 28 + 38 + 42 + 50 = 182
     autoTable(doc, {
       startY: cursorY,
       margin: { top: 16, right: marginX, bottom: bottomMargin, left: marginX },
       tableWidth: usableWidth,
-      head: [['Position', 'Student Name', 'Individual Department', 'College']],
+      head: [['Position', 'Team Name', 'Student Name', 'Individual Department', 'College']],
       body: bodyRows,
       showHead: 'everyPage',
       rowPageBreak: 'avoid',
       theme: 'grid',
       styles: {
         font: 'helvetica',
-        fontSize: 9,
-        cellPadding: { top: 2.8, right: 3, bottom: 2.8, left: 3 },
+        fontSize: 8.5,
+        cellPadding: { top: 2.6, right: 2.5, bottom: 2.6, left: 2.5 },
         overflow: 'linebreak',
         valign: 'top',
         textColor: [15, 23, 42],
@@ -212,19 +214,20 @@ export function createAllWinnersPdfDoc({
         fillColor: [15, 23, 42],
         textColor: [255, 255, 255],
         fontStyle: 'bold',
-        fontSize: 9,
+        fontSize: 8.5,
         halign: 'left',
         valign: 'middle',
-        cellPadding: { top: 3, right: 3, bottom: 3, left: 3 },
+        cellPadding: { top: 3, right: 2.5, bottom: 3, left: 2.5 },
       },
       alternateRowStyles: {
         fillColor: [248, 250, 252],
       },
       columnStyles: {
-        0: { cellWidth: 30, fontStyle: 'bold' },
-        1: { cellWidth: 46, fontStyle: 'bold' },
-        2: { cellWidth: 48 },
-        3: { cellWidth: 58 },
+        0: { cellWidth: 24, fontStyle: 'bold' },
+        1: { cellWidth: 28, fontStyle: 'bold' },
+        2: { cellWidth: 38, fontStyle: 'bold' },
+        3: { cellWidth: 42 },
+        4: { cellWidth: 50 },
       },
       didParseCell: (hookData) => {
         if (hookData.section === 'body' && hookData.column.index === 0) {

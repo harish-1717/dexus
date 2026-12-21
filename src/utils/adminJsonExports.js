@@ -12,13 +12,13 @@ import {
  * "Digital Detectives" is always the official event name ("Treasure Hunt" is an alternate name only).
  */
 export const OFFICIAL_EXPORT_EVENTS = [
-  { id: 'python-clash', name: 'Python Clash' },
-  { id: 'digital-detectives', name: 'Digital Detectives' },
-  { id: 'innovator-auction', name: 'Innovator Auction' },
-  { id: 'prompt-wars', name: 'Prompt Wars' },
-  { id: 'human-vs-ai', name: 'Human vs AI' },
-  { id: 'pixel-perfect', name: 'Pixel Perfect' },
-  { id: 'ai-director', name: 'AI Director' },
+  { id: 'python-clash', name: 'Python Clash', teamBased: false },
+  { id: 'digital-detectives', name: 'Digital Detectives', teamBased: true },
+  { id: 'innovator-auction', name: 'Innovator Auction', teamBased: true },
+  { id: 'prompt-wars', name: 'Prompt Wars', teamBased: true },
+  { id: 'human-vs-ai', name: 'Human vs AI', teamBased: true },
+  { id: 'pixel-perfect', name: 'Pixel Perfect', teamBased: true },
+  { id: 'ai-director', name: 'AI Director', teamBased: false },
 ];
 
 const OFFICIAL_EVENT_BY_ID = new Map(OFFICIAL_EXPORT_EVENTS.map((ev) => [ev.id, ev]));
@@ -220,6 +220,7 @@ export function buildAllWinnersRunnersExport({
   registrations = [],
   lotAllocations = [],
   students = [],
+  includeTeamName = false,
   exportedAt = new Date().toISOString(),
 } = {}) {
   const officialEventNameMap = new Map(OFFICIAL_EXPORT_EVENTS.map((ev) => [ev.id, ev.name]));
@@ -288,6 +289,24 @@ export function buildAllWinnersRunnersExport({
     if (!summaryByEventId.has(s.eventId)) summaryByEventId.set(s.eventId, s);
   });
 
+  const sanitizeTeamNameValue = (rawValue) => {
+    const cleaned = cleanDisplayText(rawValue);
+    if (!cleaned) return '';
+    if (/^unnamed team$/i.test(cleaned)) return '';
+    // Never use DEXUS lot numbers (e.g., DEXUS-01) as team names
+    if (/^DEXUS-\d+$/i.test(cleaned)) return '';
+    return cleaned;
+  };
+
+  const resolveTeamNameForEvent = (officialEvent, candidates = []) => {
+    if (!officialEvent?.teamBased) return '';
+    for (const candidate of candidates) {
+      const valid = sanitizeTeamNameValue(candidate);
+      if (valid) return valid;
+    }
+    return '';
+  };
+
   const resolveEntriesForAward = (resultItem, officialEvent, positionLabel) => {
     const regMatch = resultItem.normalizedTeamName
       ? registeredDirectory.get(resultItem.normalizedTeamName)
@@ -307,6 +326,15 @@ export function buildAllWinnersRunnersExport({
         matchedReg?.department ||
         regMatch?.department
     );
+
+    const resolvedTeamName = includeTeamName
+      ? resolveTeamNameForEvent(officialEvent, [
+          matchedReg?.teamName,
+          matchedReg?.lotName,
+          regMatch?.teamName,
+          resultItem.teamName,
+        ])
+      : '';
 
     const rawMembers =
       Array.isArray(resultItem.members) && resultItem.members.length > 0
@@ -335,6 +363,7 @@ export function buildAllWinnersRunnersExport({
             college,
             eventName: officialEvent.name,
             position: positionLabel,
+            ...(includeTeamName ? { teamName: resolvedTeamName } : {}),
           };
         })
         .filter(Boolean);
@@ -352,6 +381,7 @@ export function buildAllWinnersRunnersExport({
           college,
           eventName: officialEvent.name,
           position: positionLabel,
+          ...(includeTeamName ? { teamName: resolvedTeamName } : {}),
         },
       ];
     }
@@ -369,6 +399,14 @@ export function buildAllWinnersRunnersExport({
     const department = cleanDisplayText(
       matchedReg.departmentName || matchedReg.department || regMatch?.department
     );
+    const resolvedTeamName = includeTeamName
+      ? resolveTeamNameForEvent(officialEvent, [
+          matchedReg.teamName,
+          matchedReg.lotName,
+          regMatch?.teamName,
+          teamName,
+        ])
+      : '';
     const members = Array.isArray(matchedReg.members) ? matchedReg.members : [];
     return members
       .map((m) => {
@@ -389,6 +427,7 @@ export function buildAllWinnersRunnersExport({
           college,
           eventName: officialEvent.name,
           position: positionLabel,
+          ...(includeTeamName ? { teamName: resolvedTeamName } : {}),
         };
       })
       .filter(Boolean);

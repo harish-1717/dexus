@@ -240,7 +240,7 @@ export async function exportAllParticipantsJsonAdmin() {
  * Strictly read-only admin export of all event winners and runners-up
  * across the 7 official DEXUS events.
  */
-export async function exportAllWinnersRunnersJsonAdmin() {
+export async function exportAllWinnersRunnersJsonAdmin({ includeTeamName = false } = {}) {
   const currentUser = auth?.currentUser;
   if (!currentUser) {
     throw new Error('Administrator sign-in is required to export event results.');
@@ -264,6 +264,7 @@ export async function exportAllWinnersRunnersJsonAdmin() {
     registrations,
     lotAllocations: lotOverview?.allocations || [],
     students,
+    includeTeamName,
   });
 }
 

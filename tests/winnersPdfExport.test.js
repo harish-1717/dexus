@@ -120,7 +120,16 @@ describe('DEXUS Combined Winners & Runners-up PDF Export', () => {
     const winnersExportPayload = buildAllWinnersRunnersExport({
       registrations,
       results,
+      includeTeamName: true,
     });
+
+    // Team-based events include registered teamName; individual events do not invent artificial team names
+    const pythonClash = winnersExportPayload.events.find((e) => e.eventName === 'Python Clash');
+    expect(pythonClash.winners[0].teamName).toBe('');
+    const digitalDetectives = winnersExportPayload.events.find(
+      (e) => e.eventName === 'Digital Detectives'
+    );
+    expect(digitalDetectives.winners[0].teamName).toBe('PEGASUS');
 
     const doc = createAllWinnersPdfDoc({
       winnersExportPayload,
@@ -163,5 +172,38 @@ describe('DEXUS Combined Winners & Runners-up PDF Export', () => {
     expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(1);
     const bytes = new Uint8Array(doc.output('arraybuffer'));
     expect(String.fromCharCode(...bytes.slice(0, 5))).toBe('%PDF-');
+  });
+
+  it('ignores DEXUS-XX lot numbers as team names when resolving registered team names for PDF', () => {
+    const payload = buildAllWinnersRunnersExport({
+      includeTeamName: true,
+      registrations: [
+        {
+          id: 'DX26-99',
+          eventId: 'prompt-wars',
+          collegeName: 'Test College',
+          departmentName: 'B.Sc CS',
+          lotName: 'PHOENIX',
+          teamName: 'PHOENIX',
+          dexusNumber: 'DEXUS-01',
+          paymentStatus: 'verified',
+          registrationStatus: 'confirmed',
+          members: [{ participantId: 'P99', name: 'Riya Sharma' }],
+        },
+      ],
+      results: [
+        {
+          id: 'res-99',
+          eventId: 'prompt-wars',
+          teamName: 'PHOENIX',
+          dexusNumber: 'DEXUS-01',
+          rank: 1,
+        },
+      ],
+    });
+
+    const promptWars = payload.events.find((e) => e.eventName === 'Prompt Wars');
+    expect(promptWars.winners[0].teamName).toBe('PHOENIX');
+    expect(promptWars.winners[0].teamName).not.toBe('DEXUS-01');
   });
 });

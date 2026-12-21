@@ -185,7 +185,7 @@ export function AdminReports({ registrations, lotAllocations = [], colleges, dep
     setAllWinnersPdfResult(null);
     setAllWinnersPdfBusy(true);
     try {
-      const payload = await exportAllWinnersRunnersJsonAdmin();
+      const payload = await exportAllWinnersRunnersJsonAdmin({ includeTeamName: true });
       const { filename, pageCount } = await downloadAllWinnersPdf(payload);
 
       const totalFirst = payload.events.reduce(

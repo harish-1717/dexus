@@ -123,9 +123,9 @@ describe('DEXUS Combined Winners & Runners-up PDF Export', () => {
       includeTeamName: true,
     });
 
-    // Team-based events include registered teamName; individual events do not invent artificial team names
+    // All events (including individual events like Python Clash) include registered teamName when available
     const pythonClash = winnersExportPayload.events.find((e) => e.eventName === 'Python Clash');
-    expect(pythonClash.winners[0].teamName).toBe('');
+    expect(pythonClash.winners[0].teamName).toBe('PHOENIX');
     const digitalDetectives = winnersExportPayload.events.find(
       (e) => e.eventName === 'Digital Detectives'
     );

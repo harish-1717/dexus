@@ -298,8 +298,7 @@ export function buildAllWinnersRunnersExport({
     return cleaned;
   };
 
-  const resolveTeamNameForEvent = (officialEvent, candidates = []) => {
-    if (!officialEvent?.teamBased) return '';
+  const resolveTeamNameForEvent = (_officialEvent, candidates = []) => {
     for (const candidate of candidates) {
       const valid = sanitizeTeamNameValue(candidate);
       if (valid) return valid;

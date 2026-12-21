@@ -322,9 +322,16 @@ export function buildAllWinnersRunnersExport({
           const linkedStu = pid ? studentById.get(pid) : null;
           const name = cleanDisplayText(linkedStu?.name || m?.name || m?.studentName || m?.fullName);
           if (!name) return null;
+          const memberDept = cleanDisplayText(
+            linkedStu?.individualProgramme ||
+              linkedStu?.programme ||
+              m?.individualProgramme ||
+              m?.programme ||
+              department
+          );
           return {
             name,
-            department,
+            department: memberDept,
             college,
             eventName: officialEvent.name,
             position: positionLabel,
@@ -369,9 +376,16 @@ export function buildAllWinnersRunnersExport({
         const linkedStu = pid ? studentById.get(pid) : null;
         const name = cleanDisplayText(linkedStu?.name || m?.name);
         if (!name) return null;
+        const memberDept = cleanDisplayText(
+          linkedStu?.individualProgramme ||
+            linkedStu?.programme ||
+            m?.individualProgramme ||
+            m?.programme ||
+            department
+        );
         return {
           name,
-          department,
+          department: memberDept,
           college,
           eventName: officialEvent.name,
           position: positionLabel,

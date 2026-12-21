@@ -12,6 +12,7 @@ import {
   Sparkles,
   Users,
   Trophy,
+  FileText,
 } from 'lucide-react';
 import { exportRegistrationsCsv, exportRegistrationsExcel } from '../../../utils/csvExport';
 import {
@@ -19,6 +20,7 @@ import {
   formatEventExportFilename,
 } from '../../../utils/eventParticipantsExport';
 import { downloadJsonFile } from '../../../utils/adminJsonExports';
+import { downloadAllWinnersPdf } from '../../../utils/winnersPdfExport';
 import {
   exportAllParticipantsJsonAdmin,
   exportAllWinnersRunnersJsonAdmin,
@@ -53,6 +55,11 @@ export function AdminReports({ registrations, lotAllocations = [], colleges, dep
   const [allResultsBusy, setAllResultsBusy] = useState(false);
   const [allResultsError, setAllResultsError] = useState('');
   const [allResultsResult, setAllResultsResult] = useState(null);
+
+  // Data Exports: Winners & Runners (PDF)
+  const [allWinnersPdfBusy, setAllWinnersPdfBusy] = useState(false);
+  const [allWinnersPdfError, setAllWinnersPdfError] = useState('');
+  const [allWinnersPdfResult, setAllWinnersPdfResult] = useState(null);
 
   const eventSelectOptions = useMemo(
     () =>
@@ -169,6 +176,38 @@ export function AdminReports({ registrations, lotAllocations = [], colleges, dep
       );
     } finally {
       setAllResultsBusy(false);
+    }
+  };
+
+  const handleDownloadAllWinnersPdf = async () => {
+    if (allWinnersPdfBusy) return;
+    setAllWinnersPdfError('');
+    setAllWinnersPdfResult(null);
+    setAllWinnersPdfBusy(true);
+    try {
+      const payload = await exportAllWinnersRunnersJsonAdmin();
+      const { filename, pageCount } = await downloadAllWinnersPdf(payload);
+
+      const totalFirst = payload.events.reduce(
+        (sum, ev) => sum + (ev.winners?.length || 0),
+        0
+      );
+      const totalSecond = payload.events.reduce(
+        (sum, ev) => sum + (ev.runnersUp?.length || 0),
+        0
+      );
+      setAllWinnersPdfResult({
+        filename,
+        pageCount,
+        totalFirst,
+        totalSecond,
+      });
+    } catch (err) {
+      setAllWinnersPdfError(
+        err?.message || 'Failed to retrieve winner records or generate the PDF.'
+      );
+    } finally {
+      setAllWinnersPdfBusy(false);
     }
   };
 
@@ -554,29 +593,57 @@ export function AdminReports({ registrations, lotAllocations = [], colleges, dep
             </div>
 
             <div className="mt-5 space-y-3">
-              <button
-                type="button"
-                disabled={allResultsBusy}
-                onClick={handleDownloadAllWinnersRunnersJson}
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] to-[#D946EF] px-5 py-2.5 text-xs font-bold text-slate-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:text-white sm:text-sm"
-              >
-                {allResultsBusy ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Retrieving &amp; Exporting...</span>
-                  </>
-                ) : (
-                  <>
-                    <Download className="h-4 w-4" />
-                    <span>Download Results JSON</span>
-                  </>
-                )}
-              </button>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  disabled={allResultsBusy}
+                  onClick={handleDownloadAllWinnersRunnersJson}
+                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] to-[#D946EF] px-4 py-2.5 text-xs font-bold text-slate-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:text-white sm:text-sm"
+                >
+                  {allResultsBusy ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Retrieving &amp; Exporting...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-4 w-4" />
+                      <span>Download Results JSON</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={allWinnersPdfBusy}
+                  onClick={handleDownloadAllWinnersPdf}
+                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-fuchsia-500/35 bg-fuchsia-500/10 px-4 py-2.5 text-xs font-bold text-fuchsia-800 transition hover:bg-fuchsia-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-fuchsia-400/35 dark:bg-fuchsia-400/10 dark:text-fuchsia-200 dark:hover:bg-fuchsia-400/20 sm:text-sm"
+                >
+                  {allWinnersPdfBusy ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Generating PDF...</span>
+                    </>
+                  ) : (
+                    <>
+                      <FileText className="h-4 w-4" />
+                      <span>Download Winners PDF</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
               {allResultsError && (
                 <div className="flex items-start gap-2.5 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-200">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700 dark:text-rose-300" />
                   <span className="min-w-0 break-words leading-relaxed">{allResultsError}</span>
+                </div>
+              )}
+
+              {allWinnersPdfError && (
+                <div className="flex items-start gap-2.5 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-200">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700 dark:text-rose-300" />
+                  <span className="min-w-0 break-words leading-relaxed">{allWinnersPdfError}</span>
                 </div>
               )}
 
@@ -590,6 +657,20 @@ export function AdminReports({ registrations, lotAllocations = [], colleges, dep
                   </div>
                   <span className="shrink-0 font-mono font-bold text-emerald-700 dark:text-emerald-300">
                     {allResultsResult.totalEvents} Events · {allResultsResult.totalWinners} Winner(s) · {allResultsResult.totalRunnersUp} Runner(s)-up
+                  </span>
+                </div>
+              )}
+
+              {allWinnersPdfResult && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-200">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
+                    <span className="min-w-0 break-words">
+                      Downloaded <strong className="font-mono text-slate-900 dark:text-white">{allWinnersPdfResult.filename}</strong>
+                    </span>
+                  </div>
+                  <span className="shrink-0 font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                    {allWinnersPdfResult.pageCount} A4 {allWinnersPdfResult.pageCount === 1 ? 'page' : 'pages'} · {allWinnersPdfResult.totalFirst} First · {allWinnersPdfResult.totalSecond} Second
                   </span>
                 </div>
               )}
